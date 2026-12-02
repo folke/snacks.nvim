@@ -3,6 +3,7 @@ local Async = require("snacks.picker.util.async")
 ---@class snacks.picker.Item
 ---@field match_tick? number
 ---@field match_topk? number
+---@field match_fold? { original: string, text: string, folds: table<string,string> }
 
 ---@class snacks.picker.matcher.Config
 ---@field regex? boolean used internally for positions of sources that use regex
@@ -40,12 +41,105 @@ local YIELD_MATCH = 1 -- ms
 ---@field entropy number higher entropy is less likely to match
 ---@field field? string
 ---@field ignorecase? boolean
+---@field folds? table<string,string>
 ---@field fuzzy? boolean
 ---@field regex? boolean
 ---@field word? boolean
 ---@field exact_suffix? boolean
 ---@field exact_prefix? boolean
 ---@field inverse? boolean
+
+---@param text string
+local function characters(text)
+  local pos = 1
+  return function()
+    if pos <= #text then
+      local start = pos
+      pos = start + vim.str_utf_end(text, start) + 1
+      return start, text:sub(start, pos - 1)
+    end
+  end
+end
+
+---@param char string
+local function char_regex(char)
+  return vim.regex([[^\c\V]] .. char:gsub("\\", "\\\\") .. [[\m$]])
+end
+
+-- Vim's regex engine can treat a combining character differently on the pattern
+-- side. Compare both directions when looking for its literal case equivalent.
+local function equivalent(letters, char)
+  local reverse = char_regex(char)
+  for _, letter in ipairs(letters) do
+    if letter.re:match_str(char) or reverse:match_str(letter.char) then
+      return letter.char
+    end
+  end
+end
+
+---@param pattern string
+---@param fallback? table<string,string>
+local function case_folds(pattern, fallback)
+  local letters = {}
+  for _, char in characters(pattern) do
+    if (not fallback or (#char > 1 and #fallback[char] > 1)) and not equivalent(letters, char) then
+      letters[#letters + 1] = { char = char, re = char_regex(char) }
+    end
+  end
+  return setmetatable({}, {
+    __index = function(cache, char)
+      local folded = fallback and fallback[char] or char
+      if #folded > 1 then
+        folded = equivalent(letters, char) or folded
+      end
+      cache[char] = folded
+      return folded
+    end,
+  })
+end
+
+local ascii_folds = case_folds("abcdefghijklmnopqrstuvwxyz")
+
+---@param text string
+---@param folds table<string,string>
+---@return string, boolean multibyte
+local function fold_unicode(text, folds)
+  for i = 1, #text do
+    if text:byte(i) >= 128 then
+      local folded = text:gsub("[\194-\244][\128-\191]+", function(bytes)
+        local size = vim.str_utf_end(bytes, 1) + 1
+        if size > 1 then
+          return folds[bytes:sub(1, size)] .. bytes:sub(size + 1)
+        end
+      end)
+      return folded, true
+    end
+  end
+  return text, false
+end
+
+-- A case equivalent can have a different UTF-8 width (e.g. K and k).
+-- Highlight the original character and keep later byte columns aligned.
+---@param text string
+---@param original string
+---@param matched number[]
+local function original_positions(text, original, matched)
+  local ret, idx = {}, 1
+  local original_char = characters(original)
+  for start, char in characters(text) do
+    local from, source = original_char()
+    if matched[idx] == start then
+      for col = from, from + #source - 1 do
+        ret[#ret + 1] = col
+      end
+      idx = idx + #char
+      if not matched[idx] then
+        break
+      end
+    end
+  end
+  return ret
+end
 
 ---@param opts? snacks.picker.matcher.Config|{}
 function M.new(opts)
@@ -299,7 +393,7 @@ function M:_prepare(pattern)
       mods.pattern = p
     end
     mods.ignorecase = self.opts.ignorecase
-    local is_lower = mods.pattern:lower() == mods.pattern
+    local is_lower = mods.pattern:gsub("[^%z]+", vim.fn.tolower) == mods.pattern
     if self.opts.smartcase then
       mods.ignorecase = is_lower
     end
@@ -338,12 +432,13 @@ function M:_prepare(pattern)
       mods.entropy = mods.entropy * 2
     end
     if mods.ignorecase then
-      mods.pattern = mods.pattern:lower()
+      mods.folds = mods.pattern:find("[\128-\255]") and case_folds(mods.pattern, ascii_folds) or ascii_folds
+      mods.pattern = fold_unicode(mods.pattern, mods.folds):lower()
     end
   end
 
-  for c = 1, #mods.pattern do
-    mods.chars[c] = mods.pattern:sub(c, c)
+  for _, char in characters(mods.pattern) do
+    mods.chars[#mods.chars + 1] = char
   end
   return mods
 end
@@ -445,15 +540,18 @@ function M:positions(item)
     local _, from, to, str = self:_match(item, mods)
     if from and to and str then
       local field = mods.field or "text"
-      ret[field] = ret[field] or {}
-      local pos = ret[field]
-      if mods.fuzzy then
-        vim.list_extend(pos, self:fuzzy_positions(str, mods.chars, from))
-      else
+      local pos = mods.fuzzy and self:fuzzy_positions(str, mods.chars, from) or {} ---@type number[]
+      if not mods.fuzzy then
         for c = from, to do
           pos[#pos + 1] = c
         end
       end
+      local original = mods.field and tostring(item[mods.field]) or item.text
+      if mods.ignorecase and original ~= str and original:find("[\128-\255]") then
+        pos = original_positions(str, original, pos)
+      end
+      ret[field] = ret[field] or {}
+      vim.list_extend(ret[field], pos)
     end
   end
   return ret
@@ -477,9 +575,16 @@ end
 ---@param pattern string[]
 ---@param from number
 function M:fuzzy_positions(str, pattern, from)
-  local ret = { from } ---@type number[]
-  for i = 2, #pattern do
-    ret[#ret + 1] = string.find(str, pattern[i], ret[#ret] + 1, true)
+  local ret = {} ---@type number[]
+  for _, char in ipairs(pattern) do
+    local first, last = str:find(char, from, true)
+    if not first or not last then
+      break
+    end
+    for col = first, last do
+      ret[#ret + 1] = col
+    end
+    from = last + 1
   end
   return ret
 end
@@ -521,7 +626,19 @@ function M:_match(item, mods)
   end
 
   local str_orig = str
-  str = mods.ignorecase and str:lower() or str
+  if mods.folds then
+    local cached = item.match_fold
+    if cached and cached.original == str and cached.folds == mods.folds then
+      str_orig = cached.text
+    else
+      local non_ascii
+      str_orig, non_ascii = fold_unicode(str, mods.folds)
+      if non_ascii then
+        item.match_fold = { original = str, text = str_orig, folds = mods.folds }
+      end
+    end
+    str = str_orig:lower()
+  end
   local from, to ---@type number?, number?
   if mods.fuzzy then
     return self:fuzzy(str, str_orig, mods.chars)
@@ -564,17 +681,16 @@ end
 ---@param init? number
 ---@return number? from, number? to
 function M:fuzzy_find(str, str_orig, pattern, init)
-  local from = string.find(str, pattern[1], init or 1, true)
-  if not from then
+  local from, last = string.find(str, pattern[1], init or 1, true)
+  if not from or not last then
     return
   end
   self.score:init(str_orig, from)
-  ---@type number?, number
-  local last, n = from, #pattern
-  for i = 2, n do
-    last = string.find(str, pattern[i], last + 1, true)
-    if last then
-      self.score:update(last)
+  for i = 2, #pattern do
+    local first
+    first, last = string.find(str, pattern[i], last + 1, true)
+    if first and last then
+      self.score:update(first)
     else
       return
     end
