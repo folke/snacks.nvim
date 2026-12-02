@@ -97,3 +97,60 @@ describe("fuzzy matching", function()
     end
   end
 end)
+
+describe("smartcase matching", function()
+  local cases = {
+    { "аудио", "Аудио.md", { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 } },
+    { "ао", "Аудио.md", { 1, 2, 9, 10 } },
+    { "Аудио", "аудио.md" },
+    { "а", "БҰ" },
+    { "^аудио", "Аудио.md", { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 } },
+    { "σ$", "xς", { 2, 3 } },
+    { "kz", "K-z", { 1, 2, 3, 5 } },
+    { "kz", "K\128Z", { 1, 2, 3, 5 } },
+    { "a", "á", { 1 } },
+    { "a\128", "a-x\128", { 1, 4 } },
+    { "А\144", "А" },
+    { "а\0д", "А\0д", { 1, 2, 3, 4, 5 } },
+    { "i", "İ" },
+    { "аудио", "Аудио.md", nil, { smartcase = false, ignorecase = false } },
+    { "Ау", "аудио.md", { 1, 2, 3, 4 }, { smartcase = false } },
+  }
+
+  it("matches a new finder item from a fast event", function()
+    local matcher = require("snacks.picker.core.matcher").new()
+    matcher:init("аудио")
+    local timer = assert((vim.uv or vim.loop).new_timer())
+    local ok, positions
+    timer:start(0, 0, function()
+      timer:close()
+      ok, positions = pcall(function()
+        return matcher:positions({ text = "Аудио.md", idx = 1, score = 0 }).text
+      end)
+    end)
+    assert(vim.wait(1000, function()
+      return ok ~= nil
+    end))
+    assert(ok, positions)
+    assert.are.same({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, positions)
+  end)
+
+  it("updates positions when a matched field changes", function()
+    local matcher = require("snacks.picker.core.matcher").new()
+    matcher:init("file:k")
+    local item = { text = "", file = "K.txt", idx = 1, score = 0 }
+    assert.are.same({ 1, 2, 3 }, matcher:positions(item).file)
+    item.file = "λk.txt"
+    assert.are.same({ 3 }, matcher:positions(item).file)
+  end)
+
+  for _, case in ipairs(cases) do
+    it(("matches %q against %q with %s"):format(case[1], case[2], vim.inspect(case[4] or {})), function()
+      local matcher = require("snacks.picker.core.matcher").new(case[4])
+      matcher:init(case[1])
+      local item = { text = case[2], idx = 1, score = 0 }
+      assert.are.equal(case[3] ~= nil, matcher:match(item) > 0)
+      assert.are.same(case[3], matcher:positions(item).text)
+    end)
+  end
+end)
