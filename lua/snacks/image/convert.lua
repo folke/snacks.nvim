@@ -239,6 +239,7 @@ end
 ---@field page number
 ---@field file string
 ---@field prefix string
+---@field stamp? string
 ---@field meta snacks.image.meta
 ---@field steps snacks.image.step[]
 ---@field _done? boolean
@@ -261,7 +262,11 @@ function Convert.new(opts)
   if M.is_uri(self.opts.src) then
     base = self.opts.src:gsub("%?.*", ""):match("^%w%w+://(.*)$") or base
   end
-  self.prefix = vim.fn.sha256(self.opts.src .. self.page):sub(1, 8) .. "-" .. base:gsub("[^%w%.]+", "-")
+  -- the stamp gives a file changed on disk new cache files instead of the old conversion
+  self.stamp = M.stamp(opts.src)
+  self.prefix = vim.fn.sha256(self.opts.src .. self.page .. (self.stamp or "")):sub(1, 8)
+    .. "-"
+    .. base:gsub("[^%w%.]+", "-")
   self.meta = { src = opts.src }
   self.steps = {}
   self.tpl_data = {
@@ -482,6 +487,18 @@ function M.norm(src)
     src = svim.fs.normalize(vim.fn.fnamemodify(src, ":p"))
   end
   return src
+end
+
+-- Identifies the version of a local file by its modification time and size.
+-- Returns nil for URIs and missing files.
+---@param src string normalized path
+---@return string?
+function M.stamp(src)
+  if M.is_uri(src) then
+    return
+  end
+  local stat = uv.fs_stat(src)
+  return stat and ("%d.%d-%d"):format(stat.mtime.sec, stat.mtime.nsec, stat.size) or nil
 end
 
 ---@param src string
