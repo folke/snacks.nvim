@@ -1,5 +1,5 @@
 *snacks-explorer*                           snacks explorer docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                     *snacks.nvim-explorer-table-of-contents*
@@ -207,7 +207,7 @@ see `snacks.picker.explorer.Config`
 <
 
 
-`Snacks.explorer.health()`                          *Snacks.explorer.health()*
+`Snacks.explorer.health()`                           *Snacks.explorer.health()*
 
 >lua
     Snacks.explorer.health()
@@ -224,7 +224,7 @@ Shortcut to open the explorer picker
 <
 
 
-`Snacks.explorer.reveal()`                          *Snacks.explorer.reveal()*
+`Snacks.explorer.reveal()`                           *Snacks.explorer.reveal()*
 
 Reveals the given file/buffer or the current buffer in the explorer
 

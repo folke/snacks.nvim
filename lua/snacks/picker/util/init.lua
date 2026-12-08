@@ -381,7 +381,7 @@ function M.resolve_loc(item, buf)
   if item.buf and vim.api.nvim_buf_is_loaded(item.buf) then
     -- valid and loaded buffer
     lines = vim.api.nvim_buf_get_lines(item.buf, 0, -1, false)
-  elseif item.buf and vim.uri_from_bufnr(item.buf):sub(1, 4) ~= "file" then
+  elseif item.buf and Snacks.util.uri.from_buf(item.buf):sub(1, 4) ~= "file" then
     -- item buffer with a custom uri
     vim.fn.bufload(item.buf)
     lines = vim.api.nvim_buf_get_lines(item.buf, 0, -1, false)

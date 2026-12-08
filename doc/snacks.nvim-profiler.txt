@@ -1,5 +1,5 @@
 *snacks-profiler*                           snacks profiler docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                     *snacks.nvim-profiler-table-of-contents*
@@ -313,7 +313,7 @@ TRACES                                     *snacks.nvim-profiler-types-traces*
 <
 
 
-PICK: GROUPING, FILTERING AND SORTING*snacks.nvim-profiler-types-pick:-grouping,-filtering-and-sorting*
+PICK: GROUPING, FILTERING AND SORTING *snacks.nvim-profiler-types-pick:-grouping,-filtering-and-sorting*
 
 >lua
     ---@class snacks.profiler.Find
@@ -421,7 +421,7 @@ Group and filter traces
 <
 
 
-`Snacks.profiler.highlight()`                          *Snacks.profiler.highlight()*
+`Snacks.profiler.highlight()`                           *Snacks.profiler.highlight()*
 
 Toggle the profiler highlights
 
@@ -441,7 +441,7 @@ Group and filter traces and open a picker
 <
 
 
-`Snacks.profiler.running()`                          *Snacks.profiler.running()*
+`Snacks.profiler.running()`                           *Snacks.profiler.running()*
 
 Check if the profiler is running
 
@@ -450,7 +450,7 @@ Check if the profiler is running
 <
 
 
-`Snacks.profiler.scratch()`                          *Snacks.profiler.scratch()*
+`Snacks.profiler.scratch()`                           *Snacks.profiler.scratch()*
 
 Open a scratch buffer with the profiler picker options
 
@@ -469,7 +469,7 @@ Start the profiler
 <
 
 
-`Snacks.profiler.startup()`                          *Snacks.profiler.startup()*
+`Snacks.profiler.startup()`                           *Snacks.profiler.startup()*
 
 Start the profiler on startup, and stop it after the event has been triggered.
 
@@ -479,7 +479,7 @@ Start the profiler on startup, and stop it after the event has been triggered.
 <
 
 
-`Snacks.profiler.status()`                          *Snacks.profiler.status()*
+`Snacks.profiler.status()`                           *Snacks.profiler.status()*
 
 Statusline component
 
@@ -498,7 +498,7 @@ Stop the profiler
 <
 
 
-`Snacks.profiler.toggle()`                          *Snacks.profiler.toggle()*
+`Snacks.profiler.toggle()`                           *Snacks.profiler.toggle()*
 
 Toggle the profiler
 

@@ -1,5 +1,5 @@
 *snacks-toggle*                               snacks toggle docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                       *snacks.nvim-toggle-table-of-contents*
@@ -112,7 +112,7 @@ Toggle keymaps integrated with which-key icons / colors
 <
 
 
-`Snacks.toggle.diagnostics()`                        *Snacks.toggle.diagnostics()*
+`Snacks.toggle.diagnostics()`                         *Snacks.toggle.diagnostics()*
 
 >lua
     ---@param opts? snacks.toggle.Config
@@ -143,7 +143,7 @@ Toggle keymaps integrated with which-key icons / colors
 <
 
 
-`Snacks.toggle.inlay_hints()`                        *Snacks.toggle.inlay_hints()*
+`Snacks.toggle.inlay_hints()`                         *Snacks.toggle.inlay_hints()*
 
 >lua
     ---@param opts? snacks.toggle.Config
@@ -151,7 +151,7 @@ Toggle keymaps integrated with which-key icons / colors
 <
 
 
-`Snacks.toggle.line_number()`                        *Snacks.toggle.line_number()*
+`Snacks.toggle.line_number()`                         *Snacks.toggle.line_number()*
 
 >lua
     ---@param opts? snacks.toggle.Config
@@ -183,7 +183,7 @@ Toggle keymaps integrated with which-key icons / colors
 <
 
 
-`Snacks.toggle.profiler_highlights()`                        *Snacks.toggle.profiler_highlights()*
+`Snacks.toggle.profiler_highlights()`                         *Snacks.toggle.profiler_highlights()*
 
 >lua
     Snacks.toggle.profiler_highlights()
@@ -197,7 +197,7 @@ Toggle keymaps integrated with which-key icons / colors
 <
 
 
-`Snacks.toggle.treesitter()`                        *Snacks.toggle.treesitter()*
+`Snacks.toggle.treesitter()`                         *Snacks.toggle.treesitter()*
 
 >lua
     ---@param opts? snacks.toggle.Config

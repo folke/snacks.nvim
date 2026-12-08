@@ -1,5 +1,5 @@
 *snacks-notifier*                           snacks notifier docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                     *snacks.nvim-notifier-table-of-contents*
@@ -75,7 +75,7 @@ Advanced LSP Progress ~
           return
         end
         local p = progress[client.id]
-    
+
         for i = 1, #p + 1 do
           if i == #p + 1 or p[i].token == ev.data.params.token then
             p[i] = {
@@ -90,12 +90,12 @@ Advanced LSP Progress ~
             break
           end
         end
-    
+
         local msg = {} ---@type string[]
         progress[client.id] = vim.tbl_filter(function(v)
           return table.insert(msg, v.msg) or not v.done
         end, p)
-    
+
         local spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
         vim.notify(table.concat(msg, "\n"), "info", {
           id = "lsp_progress",
@@ -318,7 +318,7 @@ HISTORY                                   *snacks.nvim-notifier-types-history*
 <
 
 
-`Snacks.notifier.get_history()`                          *Snacks.notifier.get_history()*
+`Snacks.notifier.get_history()`                           *Snacks.notifier.get_history()*
 
 >lua
     ---@param opts? snacks.notifier.history
@@ -334,7 +334,7 @@ HISTORY                                   *snacks.nvim-notifier-types-history*
 <
 
 
-`Snacks.notifier.notify()`                          *Snacks.notifier.notify()*
+`Snacks.notifier.notify()`                           *Snacks.notifier.notify()*
 
 >lua
     ---@param msg string
@@ -344,7 +344,7 @@ HISTORY                                   *snacks.nvim-notifier-types-history*
 <
 
 
-`Snacks.notifier.show_history()`                          *Snacks.notifier.show_history()*
+`Snacks.notifier.show_history()`                           *Snacks.notifier.show_history()*
 
 >lua
     ---@param opts? snacks.notifier.history

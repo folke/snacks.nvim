@@ -1,5 +1,5 @@
 *snacks-image*                                 snacks image docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                        *snacks.nvim-image-table-of-contents*
@@ -324,7 +324,7 @@ graphics protocol
 <
 
 
-`Snacks.image.supports_file()`                       *Snacks.image.supports_file()*
+`Snacks.image.supports_file()`                        *Snacks.image.supports_file()*
 
 Check if the file format is supported
 
@@ -334,7 +334,7 @@ Check if the file format is supported
 <
 
 
-`Snacks.image.supports_terminal()`                       *Snacks.image.supports_terminal()*
+`Snacks.image.supports_terminal()`                        *Snacks.image.supports_terminal()*
 
 Check if the terminal supports the kitty graphics protocol
 

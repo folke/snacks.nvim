@@ -1,5 +1,5 @@
 *snacks-dashboard*                         snacks dashboard docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                    *snacks.nvim-dashboard-table-of-contents*
@@ -597,7 +597,7 @@ Snacks.dashboard()`
 <
 
 
-`Snacks.dashboard.have_plugin()`                           *Snacks.dashboard.have_plugin()*
+`Snacks.dashboard.have_plugin()`                            *Snacks.dashboard.have_plugin()*
 
 Checks if the plugin is installed. Only works with lazy.nvim
 <https://github.com/folke/lazy.nvim>
@@ -608,7 +608,7 @@ Checks if the plugin is installed. Only works with lazy.nvim
 <
 
 
-`Snacks.dashboard.health()`                           *Snacks.dashboard.health()*
+`Snacks.dashboard.health()`                            *Snacks.dashboard.health()*
 
 >lua
     Snacks.dashboard.health()
@@ -627,7 +627,7 @@ Get an icon
 <
 
 
-`Snacks.dashboard.oldfiles()`                           *Snacks.dashboard.oldfiles()*
+`Snacks.dashboard.oldfiles()`                            *Snacks.dashboard.oldfiles()*
 
 >lua
     ---@param opts? {filter?: table<string, boolean>}
@@ -655,7 +655,7 @@ Used by the default preset to pick something
 <
 
 
-`Snacks.dashboard.sections.header()`                           *Snacks.dashboard.sections.header()*
+`Snacks.dashboard.sections.header()`                            *Snacks.dashboard.sections.header()*
 
 >lua
     ---@return snacks.dashboard.Gen
@@ -663,7 +663,7 @@ Used by the default preset to pick something
 <
 
 
-`Snacks.dashboard.sections.keys()`                           *Snacks.dashboard.sections.keys()*
+`Snacks.dashboard.sections.keys()`                            *Snacks.dashboard.sections.keys()*
 
 >lua
     ---@return snacks.dashboard.Gen
@@ -671,7 +671,7 @@ Used by the default preset to pick something
 <
 
 
-`Snacks.dashboard.sections.projects()`                           *Snacks.dashboard.sections.projects()*
+`Snacks.dashboard.sections.projects()`                            *Snacks.dashboard.sections.projects()*
 
 Get the most recent projects based on git roots of recent files. The default
 action will change the directory to the project root, try to restore the
@@ -685,7 +685,7 @@ directories to use instead of the git roots.
 <
 
 
-`Snacks.dashboard.sections.recent_files()`                           *Snacks.dashboard.sections.recent_files()*
+`Snacks.dashboard.sections.recent_files()`                            *Snacks.dashboard.sections.recent_files()*
 
 Get the most recent files, optionally filtered by the current working directory
 or a custom directory.
@@ -697,7 +697,7 @@ or a custom directory.
 <
 
 
-`Snacks.dashboard.sections.session()`                           *Snacks.dashboard.sections.session()*
+`Snacks.dashboard.sections.session()`                            *Snacks.dashboard.sections.session()*
 
 Adds a section to restore the session if any of the supported plugins are
 installed.
@@ -709,7 +709,7 @@ installed.
 <
 
 
-`Snacks.dashboard.sections.startup()`                           *Snacks.dashboard.sections.startup()*
+`Snacks.dashboard.sections.startup()`                            *Snacks.dashboard.sections.startup()*
 
 Add the startup section
 
@@ -720,7 +720,7 @@ Add the startup section
 <
 
 
-`Snacks.dashboard.sections.terminal()`                           *Snacks.dashboard.sections.terminal()*
+`Snacks.dashboard.sections.terminal()`                            *Snacks.dashboard.sections.terminal()*
 
 >lua
     ---@param opts {cmd:string|string[], ttl?:number, height?:number, width?:number, random?:number}|snacks.dashboard.Item
@@ -729,7 +729,7 @@ Add the startup section
 <
 
 
-`Snacks.dashboard.setup()`                           *Snacks.dashboard.setup()*
+`Snacks.dashboard.setup()`                            *Snacks.dashboard.setup()*
 
 Check if the dashboard should be opened
 
@@ -738,7 +738,7 @@ Check if the dashboard should be opened
 <
 
 
-`Snacks.dashboard.update()`                           *Snacks.dashboard.update()*
+`Snacks.dashboard.update()`                            *Snacks.dashboard.update()*
 
 Update the dashboard
 

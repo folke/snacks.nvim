@@ -256,7 +256,7 @@ function M.preview(ctx)
       -- workspaces
       local roots = {} ---@type string[]
       for _, ws in ipairs(client.workspace_folders or {}) do
-        roots[#roots + 1] = vim.uri_to_fname(ws.uri)
+        roots[#roots + 1] = Snacks.util.uri.to_fname(ws.uri)
       end
       roots = #roots == 0 and { client.root_dir } or roots
       if #roots > 0 then

@@ -1,5 +1,5 @@
 *snacks-init*                                   snacks init docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                         *snacks.nvim-init-table-of-contents*
@@ -124,7 +124,7 @@ Table of Contents                         *snacks.nvim-init-table-of-contents*
 <
 
 
-`Snacks.init.config.example()`                      *Snacks.init.config.example()*
+`Snacks.init.config.example()`                       *Snacks.init.config.example()*
 
 Get an example config from the docs/examples directory.
 
@@ -148,7 +148,7 @@ Get an example config from the docs/examples directory.
 <
 
 
-`Snacks.init.config.merge()`                      *Snacks.init.config.merge()*
+`Snacks.init.config.merge()`                       *Snacks.init.config.merge()*
 
 Merges the values similar to vim.tbl_deep_extend with the **force** behavior,
 but the values can be any type
@@ -161,7 +161,7 @@ but the values can be any type
 <
 
 
-`Snacks.init.config.style()`                      *Snacks.init.config.style()*
+`Snacks.init.config.style()`                       *Snacks.init.config.style()*
 
 Register a new window style config.
 
