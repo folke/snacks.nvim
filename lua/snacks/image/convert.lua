@@ -476,7 +476,7 @@ end
 ---@param src string
 function M.norm(src)
   if src:find("^file://") then
-    src = vim.uri_to_fname(src)
+    src = Snacks.util.uri.to_fname(src)
   end
   if not M.is_uri(src) then
     src = svim.fs.normalize(vim.fn.fnamemodify(src, ":p"))

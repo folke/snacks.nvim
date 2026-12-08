@@ -76,7 +76,7 @@ function M.add_loc(item, result, client)
   item.loc = loc
   item.pos = { loc.range.start.line + 1, loc.range.start.character }
   item.end_pos = { loc.range["end"].line + 1, loc.range["end"].character }
-  item.file = vim.uri_to_fname(loc.uri)
+  item.file = Snacks.util.uri.to_fname(loc.uri)
   return item
 end
 

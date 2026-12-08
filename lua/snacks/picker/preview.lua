@@ -90,7 +90,7 @@ function M.file(ctx)
   local title = ctx.item.preview_title or ctx.item.title
 
   -- used by some LSP servers that load buffers with custom URIs
-  if ctx.item.buf and vim.uri_from_bufnr(ctx.item.buf):sub(1, 4) ~= "file" then
+  if ctx.item.buf and Snacks.util.uri.from_buf(ctx.item.buf):sub(1, 4) ~= "file" then
     if not vim.api.nvim_buf_is_loaded(ctx.item.buf) then
       vim.b[ctx.item.buf].snacks_picker_loaded = true
       vim.fn.bufload(ctx.item.buf)

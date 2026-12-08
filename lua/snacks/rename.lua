@@ -87,9 +87,10 @@ end
 ---@param to string
 ---@param rename? fun()
 function M.on_rename_file(from, to, rename)
+  local uri = Snacks.util.uri
   local changes = { files = { {
-    oldUri = vim.uri_from_fname(from),
-    newUri = vim.uri_from_fname(to),
+    oldUri = uri.from_fname(from),
+    newUri = uri.from_fname(to),
   } } }
 
   local clients = (vim.lsp.get_clients or vim.lsp.get_active_clients)()
