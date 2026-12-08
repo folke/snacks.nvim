@@ -1,5 +1,5 @@
 *snacks-statuscolumn*                   snacks statuscolumn docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                 *snacks.nvim-statuscolumn-table-of-contents*
@@ -85,14 +85,14 @@ Table of Contents                 *snacks.nvim-statuscolumn-table-of-contents*
 <
 
 
-`Snacks.statuscolumn.click_fold()`                              *Snacks.statuscolumn.click_fold()*
+`Snacks.statuscolumn.click_fold()`                               *Snacks.statuscolumn.click_fold()*
 
 >lua
     Snacks.statuscolumn.click_fold()
 <
 
 
-`Snacks.statuscolumn.get()`                              *Snacks.statuscolumn.get()*
+`Snacks.statuscolumn.get()`                               *Snacks.statuscolumn.get()*
 
 >lua
     Snacks.statuscolumn.get()

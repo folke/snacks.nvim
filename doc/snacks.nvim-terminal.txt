@@ -1,5 +1,5 @@
 *snacks-terminal*                           snacks terminal docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                     *snacks.nvim-terminal-table-of-contents*
@@ -179,7 +179,7 @@ TERMINAL                                *snacks.nvim-terminal-styles-terminal*
 <
 
 
-`Snacks.terminal.colorize()`                          *Snacks.terminal.colorize()*
+`Snacks.terminal.colorize()`                           *Snacks.terminal.colorize()*
 
 Colorize the current buffer. Replaces ansii color codes with the actual colors.
 
@@ -249,7 +249,7 @@ Get a terminal id based on the `cmd`, `cwd`, `env` and `vim.v.count1` options.
 <
 
 
-`Snacks.terminal.toggle()`                          *Snacks.terminal.toggle()*
+`Snacks.terminal.toggle()`                           *Snacks.terminal.toggle()*
 
 Toggle a terminal window. The terminal id is based on the `cmd`, `cwd`, `env`
 and `vim.v.count1` options.

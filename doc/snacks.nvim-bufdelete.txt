@@ -1,5 +1,5 @@
 *snacks-bufdelete*                         snacks bufdelete docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                    *snacks.nvim-bufdelete-table-of-contents*
@@ -52,7 +52,7 @@ Delete all buffers
 <
 
 
-`Snacks.bufdelete.delete()`                           *Snacks.bufdelete.delete()*
+`Snacks.bufdelete.delete()`                            *Snacks.bufdelete.delete()*
 
 Delete a buffer: - either the current buffer if `buf` is not provided - or the
 buffer `buf` if it is a number - or every buffer for which `buf` returns true
@@ -64,7 +64,7 @@ if it is a function
 <
 
 
-`Snacks.bufdelete.invisible()`                           *Snacks.bufdelete.invisible()*
+`Snacks.bufdelete.invisible()`                            *Snacks.bufdelete.invisible()*
 
 Delete all invisible buffers
 
@@ -74,7 +74,7 @@ Delete all invisible buffers
 <
 
 
-`Snacks.bufdelete.other()`                           *Snacks.bufdelete.other()*
+`Snacks.bufdelete.other()`                            *Snacks.bufdelete.other()*
 
 Delete all buffers except the current one
 

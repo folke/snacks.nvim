@@ -1,5 +1,5 @@
 *snacks-gh*                                       snacks gh docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                           *snacks.nvim-gh-table-of-contents*
@@ -89,19 +89,19 @@ requests directly into your editor.
 >lua
     -- Browse open issues
     Snacks.picker.gh_issue()
-    
+
     -- Browse all issues (including closed)
     Snacks.picker.gh_issue({ state = "all" })
-    
+
     -- Browse open pull requests
     Snacks.picker.gh_pr()
-    
+
     -- Browse all pull requests
     Snacks.picker.gh_pr({ state = "all" })
-    
+
     -- View PR diff
     Snacks.picker.gh_diff({ pr = 123 })
-    
+
     -- Open issue/PR in buffer
     Snacks.gh.open({ type = "issue", number = 123, repo = "owner/repo" })
 <
@@ -163,7 +163,7 @@ with:
   a      Add Comment     Add a new comment
   c      Close           Close the issue/PR
   o      Reopen          Reopen a closed issue/PR
-See the |snacks.nvim-gh-config-section| to customize these keymaps.
+See the config section to customize these keymaps.
 
 
 ==============================================================================

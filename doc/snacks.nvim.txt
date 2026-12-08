@@ -1,5 +1,5 @@
 *snacks*                                             snacks docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                              *snacks.nvim-table-of-contents*
@@ -23,92 +23,93 @@ FEATURES                                    *snacks.nvim-snacks.nvim-features*
   -----------------------------------------------------------------------
   Snack            Description                                Setup
   ---------------- ------------------------------------- ----------------
-  animate          Efficient animations including over   
-                   45 easing functions (library)         
+  animate          Efficient animations including over
+                   45 easing functions (library)
 
-  bigfile          Deal with big files                   
+  bigfile          Deal with big files
 
-  bufdelete        Deletebuffers without disrupting      
-                   window layout                         
+  bufdelete        Delete buffers without disrupting
+                   window layout
 
-  dashboard        Beautiful declarative dashboards      
+  dashboard        Beautiful declarative dashboards
 
-  debug            Prettyinspect & backtraces for        
-                   debugging                             
+  debug            Pretty inspect & backtraces for
+                   debugging
 
-  dim              Focus on the active scope by dimming  
-                   the rest                              
+  dim              Focus on the active scope by dimming
+                   the rest
 
-  explorer         A file explorer (picker in disguise)  
+  explorer         A file explorer (picker in disguise)
 
-  gh               GitHubCLI integration                 
+  gh               GitHub CLI integration
 
-  git              Git utilities                         
+  git              Git utilities
 
-  gitbrowse        Open the current file, branch,        
-                   commit, or repo in a browser          
-                   (e.g. GitHub, GitLab, Bitbucket)      
+  gitbrowse        Open the current file, branch,
+                   commit, or repo in a browser
+                   (e.g. GitHub, GitLab, Bitbucket)
 
-  image            Image viewer using Kitty Graphics     
-                   Protocol, supported by kitty, wezterm 
-                   and ghostty                           
+  image            Image viewer using Kitty Graphics
+                   Protocol, supported by kitty, wezterm
+                   and ghostty
 
-  indent           Indentguides and scopes               
+  indent           Indent guides and scopes
 
-  input            Better vim.ui.input                   
+  input            Better vim.ui.input
 
-  keymap           Bettervim.keymap with support for     
-                   filetypes and LSP clients             
+  keymap           Better vim.keymap with support for
+                   filetypes and LSP clients
 
-  layout           Window layouts                        
+  layout           Window layouts
 
-  lazygit          Open LazyGit in a float,              
-                   auto-configure colorscheme and        
-                   integration with Neovim               
+  lazygit          Open LazyGit in a float,
+                   auto-configure colorscheme and
+                   integration with Neovim
 
-  notifier         Pretty vim.notify                     
+  notifier         Pretty vim.notify
 
-  notify           Utilityfunctions to work with         
-                   Neovim’s vim.notify                   
+  notify           Utility functions to work with
+                   Neovim’s vim.notify
 
-  picker           Picker for selecting items            
+  picker           Picker for selecting items
 
-  profiler         Neovimlua profiler                    
+  profiler         Neovim lua profiler
 
-  quickfile        When doing nvim somefile.txt, it will 
-                   render the file as quickly as         
-                   possible, before loading your         
-                   plugins.                              
+  quickfile        When doing nvim somefile.txt, it will
+                   render the file as quickly as
+                   possible, before loading your
+                   plugins.
 
-  rename           LSP-integratedfile renaming with      
-                   support for plugins like              
-                   neo-tree.nvim and mini.files.         
+  rename           LSP-integrated file renaming with
+                   support for plugins like
+                   neo-tree.nvim and mini.files.
 
-  scope            Scope detection, text objects and     
-                   jumping based on treesitter or indent 
+  scope            Scope detection, text objects and
+                   jumping based on treesitter or indent
 
-  scratch          Scratchbuffers with a persistent file 
+  scratch          Scratch buffers with a persistent
+                   file
 
-  scroll           Smooth scrolling                      
+  scroll           Smooth scrolling
 
-  statuscolumn     Prettystatus column                   
+  statuscolumn     Pretty status column
 
-  terminal         Createand toggle floating/split       
-                   terminals                             
+  terminal         Create and toggle floating/split
+                   terminals
 
-  toggle           Toggle keymaps integrated with        
-                   which-key icons / colors              
+  toggle           Toggle keymaps integrated with
+                   which-key icons / colors
 
-  util             Utility functions for Snacks          
-                   (library)                             
+  util             Utility functions for Snacks
+                   (library)
 
-  win              Create and manage floating windows or 
-                   splits                                
+  win              Create and manage floating windows or
+                   splits
 
-  words            Auto-show LSP references and quickly  
-                   navigate between them                 
+  words            Auto-show LSP references and quickly
+                   navigate between them
 
-  zen              Zenmode • distraction-free coding     
+  zen              Zen mode • distraction-free coding
   -----------------------------------------------------------------------
 
 REQUIREMENTS                            *snacks.nvim-snacks.nvim-requirements*
@@ -393,16 +394,16 @@ See the example below for how to configure `snacks.nvim`.
             _G.bt = function()
               Snacks.debug.backtrace()
             end
-    
+
             -- Override print to use snacks for `:=` command
             if vim.fn.has("nvim-0.11") == 1 then
               vim._print = function(_, ...)
                 dd(...)
               end
             else
-              vim.print = _G.dd 
+              vim.print = _G.dd
             end
-    
+
             -- Create some toggle mappings
             Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>us")
             Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")

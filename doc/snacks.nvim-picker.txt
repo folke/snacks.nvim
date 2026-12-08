@@ -1,5 +1,5 @@
 *snacks-picker*                               snacks picker docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                       *snacks.nvim-picker-table-of-contents*
@@ -235,7 +235,7 @@ below.
 >lua
     -- Show all pickers
     Snacks.picker()
-    
+
     -- run files picker (all three are equivalent)
     Snacks.picker.files(opts)
     Snacks.picker.pick("files", opts)
@@ -2999,238 +2999,238 @@ VSCODE                                     *snacks.nvim-picker-layouts-vscode*
 <
 
 
-SNACKS.PICKER.ACTIONS.BUFDELETE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.bufdelete()*
+SNACKS.PICKER.ACTIONS.BUFDELETE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.bufdelete()*
 
 >lua
     Snacks.picker.actions.bufdelete(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.CANCEL()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cancel()*
+SNACKS.PICKER.ACTIONS.CANCEL() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cancel()*
 
 >lua
     Snacks.picker.actions.cancel(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.CD()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cd()*
+SNACKS.PICKER.ACTIONS.CD() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cd()*
 
 >lua
     Snacks.picker.actions.cd(_, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.CLOSE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.close()*
+SNACKS.PICKER.ACTIONS.CLOSE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.close()*
 
 >lua
     Snacks.picker.actions.close(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.CMD()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cmd()*
+SNACKS.PICKER.ACTIONS.CMD() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cmd()*
 
 >lua
     Snacks.picker.actions.cmd(picker, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.CYCLE_WIN()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cycle_win()*
+SNACKS.PICKER.ACTIONS.CYCLE_WIN() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.cycle_win()*
 
 >lua
     Snacks.picker.actions.cycle_win(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.FOCUS_INPUT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.focus_input()*
+SNACKS.PICKER.ACTIONS.FOCUS_INPUT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.focus_input()*
 
 >lua
     Snacks.picker.actions.focus_input(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.FOCUS_LIST()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.focus_list()*
+SNACKS.PICKER.ACTIONS.FOCUS_LIST() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.focus_list()*
 
 >lua
     Snacks.picker.actions.focus_list(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.FOCUS_PREVIEW()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.focus_preview()*
+SNACKS.PICKER.ACTIONS.FOCUS_PREVIEW() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.focus_preview()*
 
 >lua
     Snacks.picker.actions.focus_preview(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.GIT_BRANCH_ADD()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_branch_add()*
+SNACKS.PICKER.ACTIONS.GIT_BRANCH_ADD() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_branch_add()*
 
 >lua
     Snacks.picker.actions.git_branch_add(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.GIT_BRANCH_DEL()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_branch_del()*
+SNACKS.PICKER.ACTIONS.GIT_BRANCH_DEL() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_branch_del()*
 
 >lua
     Snacks.picker.actions.git_branch_del(picker, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.GIT_CHECKOUT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_checkout()*
+SNACKS.PICKER.ACTIONS.GIT_CHECKOUT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_checkout()*
 
 >lua
     Snacks.picker.actions.git_checkout(picker, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.GIT_RESTORE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_restore()*
+SNACKS.PICKER.ACTIONS.GIT_RESTORE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_restore()*
 
 >lua
     Snacks.picker.actions.git_restore(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.GIT_STAGE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_stage()*
+SNACKS.PICKER.ACTIONS.GIT_STAGE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_stage()*
 
 >lua
     Snacks.picker.actions.git_stage(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.GIT_STASH_APPLY()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_stash_apply()*
+SNACKS.PICKER.ACTIONS.GIT_STASH_APPLY() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.git_stash_apply()*
 
 >lua
     Snacks.picker.actions.git_stash_apply(_, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.HELP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.help()*
+SNACKS.PICKER.ACTIONS.HELP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.help()*
 
 >lua
     Snacks.picker.actions.help(picker, item, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.HISTORY_BACK()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.history_back()*
+SNACKS.PICKER.ACTIONS.HISTORY_BACK() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.history_back()*
 
 >lua
     Snacks.picker.actions.history_back(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.HISTORY_FORWARD()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.history_forward()*
+SNACKS.PICKER.ACTIONS.HISTORY_FORWARD() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.history_forward()*
 
 >lua
     Snacks.picker.actions.history_forward(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.INSERT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.insert()*
+SNACKS.PICKER.ACTIONS.INSERT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.insert()*
 
 >lua
     Snacks.picker.actions.insert(picker, _, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.INSPECT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.inspect()*
+SNACKS.PICKER.ACTIONS.INSPECT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.inspect()*
 
 >lua
     Snacks.picker.actions.inspect(picker, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.ITEM_ACTION()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.item_action()*
+SNACKS.PICKER.ACTIONS.ITEM_ACTION() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.item_action()*
 
 >lua
     Snacks.picker.actions.item_action(picker, item, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.JUMP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.jump()*
+SNACKS.PICKER.ACTIONS.JUMP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.jump()*
 
 >lua
     Snacks.picker.actions.jump(picker, _, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.LAYOUT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.layout()*
+SNACKS.PICKER.ACTIONS.LAYOUT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.layout()*
 
 >lua
     Snacks.picker.actions.layout(picker, _, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.LCD()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.lcd()*
+SNACKS.PICKER.ACTIONS.LCD() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.lcd()*
 
 >lua
     Snacks.picker.actions.lcd(_, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_BOTTOM()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_bottom()*
+SNACKS.PICKER.ACTIONS.LIST_BOTTOM() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_bottom()*
 
 >lua
     Snacks.picker.actions.list_bottom(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_DOWN()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_down()*
+SNACKS.PICKER.ACTIONS.LIST_DOWN() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_down()*
 
 >lua
     Snacks.picker.actions.list_down(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_SCROLL_BOTTOM()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_bottom()*
+SNACKS.PICKER.ACTIONS.LIST_SCROLL_BOTTOM() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_bottom()*
 
 >lua
     Snacks.picker.actions.list_scroll_bottom(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_SCROLL_CENTER()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_center()*
+SNACKS.PICKER.ACTIONS.LIST_SCROLL_CENTER() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_center()*
 
 >lua
     Snacks.picker.actions.list_scroll_center(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_SCROLL_DOWN()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_down()*
+SNACKS.PICKER.ACTIONS.LIST_SCROLL_DOWN() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_down()*
 
 >lua
     Snacks.picker.actions.list_scroll_down(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_SCROLL_TOP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_top()*
+SNACKS.PICKER.ACTIONS.LIST_SCROLL_TOP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_top()*
 
 >lua
     Snacks.picker.actions.list_scroll_top(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_SCROLL_UP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_up()*
+SNACKS.PICKER.ACTIONS.LIST_SCROLL_UP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_scroll_up()*
 
 >lua
     Snacks.picker.actions.list_scroll_up(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_TOP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_top()*
+SNACKS.PICKER.ACTIONS.LIST_TOP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_top()*
 
 >lua
     Snacks.picker.actions.list_top(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LIST_UP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_up()*
+SNACKS.PICKER.ACTIONS.LIST_UP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.list_up()*
 
 >lua
     Snacks.picker.actions.list_up(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.LOAD_SESSION()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.load_session()*
+SNACKS.PICKER.ACTIONS.LOAD_SESSION() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.load_session()*
 
 Tries to load the session, if it fails, it will open the picker.
 
@@ -3239,7 +3239,7 @@ Tries to load the session, if it fails, it will open the picker.
 <
 
 
-SNACKS.PICKER.ACTIONS.LOCLIST()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.loclist()*
+SNACKS.PICKER.ACTIONS.LOCLIST() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.loclist()*
 
 Send selected or all items to the location list.
 
@@ -3248,91 +3248,91 @@ Send selected or all items to the location list.
 <
 
 
-SNACKS.PICKER.ACTIONS.MARK_DELETE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.mark_delete()*
+SNACKS.PICKER.ACTIONS.MARK_DELETE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.mark_delete()*
 
 >lua
     Snacks.picker.actions.mark_delete(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.PASTE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.paste()*
+SNACKS.PICKER.ACTIONS.PASTE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.paste()*
 
 >lua
     Snacks.picker.actions.paste(picker, item, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.PICK_WIN()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.pick_win()*
+SNACKS.PICKER.ACTIONS.PICK_WIN() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.pick_win()*
 
 >lua
     Snacks.picker.actions.pick_win(picker, item, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.PICKER()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.picker()*
+SNACKS.PICKER.ACTIONS.PICKER() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.picker()*
 
 >lua
     Snacks.picker.actions.picker(picker, item, action)
 <
 
 
-SNACKS.PICKER.ACTIONS.PICKER_GREP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.picker_grep()*
+SNACKS.PICKER.ACTIONS.PICKER_GREP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.picker_grep()*
 
 >lua
     Snacks.picker.actions.picker_grep(_, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_DOWN()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_down()*
+SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_DOWN() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_down()*
 
 >lua
     Snacks.picker.actions.preview_scroll_down(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_LEFT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_left()*
+SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_LEFT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_left()*
 
 >lua
     Snacks.picker.actions.preview_scroll_left(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_RIGHT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_right()*
+SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_RIGHT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_right()*
 
 >lua
     Snacks.picker.actions.preview_scroll_right(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_UP()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_up()*
+SNACKS.PICKER.ACTIONS.PREVIEW_SCROLL_UP() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.preview_scroll_up()*
 
 >lua
     Snacks.picker.actions.preview_scroll_up(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.PRINT_CWD()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.print_cwd()*
+SNACKS.PICKER.ACTIONS.PRINT_CWD() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.print_cwd()*
 
 >lua
     Snacks.picker.actions.print_cwd(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.PRINT_DIR()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.print_dir()*
+SNACKS.PICKER.ACTIONS.PRINT_DIR() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.print_dir()*
 
 >lua
     Snacks.picker.actions.print_dir(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.PRINT_PATH()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.print_path()*
+SNACKS.PICKER.ACTIONS.PRINT_PATH() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.print_path()*
 
 >lua
     Snacks.picker.actions.print_path(picker, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.QFLIST()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.qflist()*
+SNACKS.PICKER.ACTIONS.QFLIST() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.qflist()*
 
 Send selected or all items to the quickfix list.
 
@@ -3341,7 +3341,7 @@ Send selected or all items to the quickfix list.
 <
 
 
-SNACKS.PICKER.ACTIONS.QFLIST_ALL()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.qflist_all()*
+SNACKS.PICKER.ACTIONS.QFLIST_ALL() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.qflist_all()*
 
 Send all items to the quickfix list.
 
@@ -3350,14 +3350,14 @@ Send all items to the quickfix list.
 <
 
 
-SNACKS.PICKER.ACTIONS.SEARCH()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.search()*
+SNACKS.PICKER.ACTIONS.SEARCH() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.search()*
 
 >lua
     Snacks.picker.actions.search(picker, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.SELECT_ALL()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.select_all()*
+SNACKS.PICKER.ACTIONS.SELECT_ALL() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.select_all()*
 
 Selects all items in the list. Or clears the selection if all items are
 selected.
@@ -3367,7 +3367,7 @@ selected.
 <
 
 
-SNACKS.PICKER.ACTIONS.SELECT_AND_NEXT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.select_and_next()*
+SNACKS.PICKER.ACTIONS.SELECT_AND_NEXT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.select_and_next()*
 
 Toggles the selection of the current item, and moves the cursor to the next
 item.
@@ -3377,7 +3377,7 @@ item.
 <
 
 
-SNACKS.PICKER.ACTIONS.SELECT_AND_PREV()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.select_and_prev()*
+SNACKS.PICKER.ACTIONS.SELECT_AND_PREV() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.select_and_prev()*
 
 Toggles the selection of the current item, and moves the cursor to the prev
 item.
@@ -3387,70 +3387,70 @@ item.
 <
 
 
-SNACKS.PICKER.ACTIONS.TCD()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.tcd()*
+SNACKS.PICKER.ACTIONS.TCD() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.tcd()*
 
 >lua
     Snacks.picker.actions.tcd(_, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.TERMINAL()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.terminal()*
+SNACKS.PICKER.ACTIONS.TERMINAL() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.terminal()*
 
 >lua
     Snacks.picker.actions.terminal(_, item)
 <
 
 
-SNACKS.PICKER.ACTIONS.TOGGLE_FOCUS()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_focus()*
+SNACKS.PICKER.ACTIONS.TOGGLE_FOCUS() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_focus()*
 
 >lua
     Snacks.picker.actions.toggle_focus(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.TOGGLE_HELP_INPUT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_help_input()*
+SNACKS.PICKER.ACTIONS.TOGGLE_HELP_INPUT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_help_input()*
 
 >lua
     Snacks.picker.actions.toggle_help_input(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.TOGGLE_HELP_LIST()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_help_list()*
+SNACKS.PICKER.ACTIONS.TOGGLE_HELP_LIST() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_help_list()*
 
 >lua
     Snacks.picker.actions.toggle_help_list(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.TOGGLE_INPUT()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_input()*
+SNACKS.PICKER.ACTIONS.TOGGLE_INPUT() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_input()*
 
 >lua
     Snacks.picker.actions.toggle_input(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.TOGGLE_LIVE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_live()*
+SNACKS.PICKER.ACTIONS.TOGGLE_LIVE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_live()*
 
 >lua
     Snacks.picker.actions.toggle_live(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.TOGGLE_MAXIMIZE()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_maximize()*
+SNACKS.PICKER.ACTIONS.TOGGLE_MAXIMIZE() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_maximize()*
 
 >lua
     Snacks.picker.actions.toggle_maximize(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.TOGGLE_PREVIEW()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_preview()*
+SNACKS.PICKER.ACTIONS.TOGGLE_PREVIEW() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.toggle_preview()*
 
 >lua
     Snacks.picker.actions.toggle_preview(picker)
 <
 
 
-SNACKS.PICKER.ACTIONS.YANK()*snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.yank()*
+SNACKS.PICKER.ACTIONS.YANK() *snacks.nvim-picker-snacks.picker.actions-snacks.picker.actions.yank()*
 
 >lua
     Snacks.picker.actions.yank(picker, item, action)
@@ -3487,7 +3487,7 @@ SNACKS.PICKER.ACTIONS.YANK()*snacks.nvim-picker-snacks.picker.actions-snacks.pic
 <
 
 
-SNACKS.PICKER.PICKER.GET()*snacks.nvim-picker-snacks.picker.core.picker-snacks.picker.picker.get()*
+SNACKS.PICKER.PICKER.GET() *snacks.nvim-picker-snacks.picker.core.picker-snacks.picker.picker.get()*
 
 >lua
     ---@param opts? {source?: string, tab?: boolean}
@@ -3523,7 +3523,7 @@ Total number of items in the picker
 <
 
 
-PICKER:CURRENT()*snacks.nvim-picker-snacks.picker.core.picker-picker:current()*
+PICKER:CURRENT() *snacks.nvim-picker-snacks.picker.core.picker-picker:current()*
 
 Get the current item at the cursor
 
@@ -3533,7 +3533,7 @@ Get the current item at the cursor
 <
 
 
-PICKER:CURRENT_WIN()*snacks.nvim-picker-snacks.picker.core.picker-picker:current_win()*
+PICKER:CURRENT_WIN() *snacks.nvim-picker-snacks.picker.core.picker-picker:current_win()*
 
 >lua
     ---@return string? name, snacks.win? win
@@ -3609,7 +3609,7 @@ Move the history cursor
 <
 
 
-PICKER:IS_ACTIVE()*snacks.nvim-picker-snacks.picker.core.picker-picker:is_active()*
+PICKER:IS_ACTIVE() *snacks.nvim-picker-snacks.picker.core.picker-picker:is_active()*
 
 Check if the finder or matcher is running
 
@@ -3618,7 +3618,7 @@ Check if the finder or matcher is running
 <
 
 
-PICKER:IS_FOCUSED()*snacks.nvim-picker-snacks.picker.core.picker-picker:is_focused()*
+PICKER:IS_FOCUSED() *snacks.nvim-picker-snacks.picker.core.picker-picker:is_focused()*
 
 >lua
     picker:is_focused()
@@ -3656,7 +3656,7 @@ mode first, and then`vim.schedule` the callback.
 <
 
 
-PICKER:ON_CURRENT_TAB()*snacks.nvim-picker-snacks.picker.core.picker-picker:on_current_tab()*
+PICKER:ON_CURRENT_TAB() *snacks.nvim-picker-snacks.picker.core.picker-picker:on_current_tab()*
 
 >lua
     picker:on_current_tab()
@@ -3671,7 +3671,7 @@ PICKER:REF()       *snacks.nvim-picker-snacks.picker.core.picker-picker:ref()*
 <
 
 
-PICKER:REFRESH()*snacks.nvim-picker-snacks.picker.core.picker-picker:refresh()*
+PICKER:REFRESH() *snacks.nvim-picker-snacks.picker.core.picker-picker:refresh()*
 
 Clears the selection, set the target to the current item, and refresh the
 finder and matcher.
@@ -3681,7 +3681,7 @@ finder and matcher.
 <
 
 
-PICKER:RESOLVE()*snacks.nvim-picker-snacks.picker.core.picker-picker:resolve()*
+PICKER:RESOLVE() *snacks.nvim-picker-snacks.picker.core.picker-picker:resolve()*
 
 >lua
     ---@param item snacks.picker.Item?
@@ -3689,7 +3689,7 @@ PICKER:RESOLVE()*snacks.nvim-picker-snacks.picker.core.picker-picker:resolve()*
 <
 
 
-PICKER:SELECTED()*snacks.nvim-picker-snacks.picker.core.picker-picker:selected()*
+PICKER:SELECTED() *snacks.nvim-picker-snacks.picker.core.picker-picker:selected()*
 
 Get the selected items. If `fallback=true` and there is no selection, return
 the current item.
@@ -3701,14 +3701,14 @@ the current item.
 <
 
 
-PICKER:SET_CWD()*snacks.nvim-picker-snacks.picker.core.picker-picker:set_cwd()*
+PICKER:SET_CWD() *snacks.nvim-picker-snacks.picker.core.picker-picker:set_cwd()*
 
 >lua
     picker:set_cwd(cwd)
 <
 
 
-PICKER:SET_LAYOUT()*snacks.nvim-picker-snacks.picker.core.picker-picker:set_layout()*
+PICKER:SET_LAYOUT() *snacks.nvim-picker-snacks.picker.core.picker-picker:set_layout()*
 
 Set the picker layout. Can be either the name of a preset layout or a custom
 layout configuration.
@@ -3719,7 +3719,7 @@ layout configuration.
 <
 
 
-PICKER:SHOW_PREVIEW()*snacks.nvim-picker-snacks.picker.core.picker-picker:show_preview()*
+PICKER:SHOW_PREVIEW() *snacks.nvim-picker-snacks.picker.core.picker-picker:show_preview()*
 
 Show the preview. Show instantly when no item is yet in the preview, otherwise
 throttle the preview.

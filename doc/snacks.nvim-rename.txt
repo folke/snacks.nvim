@@ -1,5 +1,5 @@
 *snacks-rename*                               snacks rename docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                       *snacks.nvim-rename-table-of-contents*
@@ -111,7 +111,7 @@ LSP-integrated file renaming with support for plugins like neo-tree.nvim
 
 
 ==============================================================================
-7. netrw (builtin file explorer)*snacks.nvim-rename-netrw-(builtin-file-explorer)*
+7. netrw (builtin file explorer) *snacks.nvim-rename-netrw-(builtin-file-explorer)*
 
 >lua
     vim.api.nvim_create_autocmd({ 'FileType' }, {
@@ -120,19 +120,19 @@ LSP-integrated file renaming with support for plugins like neo-tree.nvim
       callback = function()
         vim.keymap.set("n", "R", function()
           local original_file_path = vim.b.netrw_curdir .. '/' .. vim.fn["netrw#Call"]("NetrwGetWord")
-    
+
           vim.ui.input({ prompt = 'Move/rename to:', default = original_file_path }, function(target_file_path)
             if target_file_path and target_file_path ~= "" then
               local file_exists = vim.uv.fs_access(target_file_path, "W")
-    
+
               if not file_exists then
                 vim.uv.fs_rename(original_file_path, target_file_path)
-    
+
                 Snacks.rename.on_rename_file(original_file_path, target_file_path)
               else
                 vim.notify("File '" .. target_file_path .. "' already exists! Skipping...", vim.log.levels.ERROR)
               end
-    
+
               -- Refresh netrw
               vim.cmd(':Ex ' .. vim.b.netrw_curdir)
             end
@@ -147,7 +147,7 @@ LSP-integrated file renaming with support for plugins like neo-tree.nvim
 8. Module                                          *snacks.nvim-rename-module*
 
 
-`Snacks.rename.on_rename_file()`                        *Snacks.rename.on_rename_file()*
+`Snacks.rename.on_rename_file()`                         *Snacks.rename.on_rename_file()*
 
 Lets LSP clients know that a file has been renamed
 
@@ -159,7 +159,7 @@ Lets LSP clients know that a file has been renamed
 <
 
 
-`Snacks.rename.rename_file()`                        *Snacks.rename.rename_file()*
+`Snacks.rename.rename_file()`                         *Snacks.rename.rename_file()*
 
 Renames the provided file, or the current buffer’s file. Prompt for the new
 filename if `to` is not provided. do the rename, and trigger LSP handlers

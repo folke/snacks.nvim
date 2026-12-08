@@ -1,5 +1,5 @@
 *snacks-gitbrowse*                         snacks gitbrowse docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                    *snacks.nvim-gitbrowse-table-of-contents*
@@ -128,7 +128,7 @@ Open the repo of the active file in the browser (e.g., GitHub)
 <
 
 
-`Snacks.gitbrowse.get_url()`                           *Snacks.gitbrowse.get_url()*
+`Snacks.gitbrowse.get_url()`                            *Snacks.gitbrowse.get_url()*
 
 >lua
     ---@param repo string

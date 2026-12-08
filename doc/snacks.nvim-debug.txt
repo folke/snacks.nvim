@@ -1,5 +1,5 @@
 *snacks-debug*                                 snacks debug docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                        *snacks.nvim-debug-table-of-contents*

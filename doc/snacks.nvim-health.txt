@@ -1,5 +1,5 @@
 *snacks-health*                               snacks health docs
-                                        For Neovim    Last change: 2026 May 25
+                                   For Neovim    Last change: 2026 December 08
 
 ==============================================================================
 Table of Contents                       *snacks.nvim-health-table-of-contents*
@@ -56,7 +56,7 @@ Check if the given languages are available in treesitter
 <
 
 
-`Snacks.health.have_tool()`                        *Snacks.health.have_tool()*
+`Snacks.health.have_tool()`                         *Snacks.health.have_tool()*
 
 Check if any of the tools are available, with an optional version check
 
