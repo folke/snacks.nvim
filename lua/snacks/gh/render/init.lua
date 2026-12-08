@@ -511,13 +511,32 @@ function M.annotate(comment, ctx)
   return ret
 end
 
+--- Find the review thread that contains the comment
+---@param comment snacks.gh.Comment
+---@param ctx snacks.gh.render.ctx
+---@return snacks.gh.review.Thread?
+function M.find_thread(comment, ctx)
+  for _, thread in ipairs(ctx.item.reviewThreads or {}) do
+    for _, c in ipairs(thread.comments or {}) do
+      if c.id == comment.id then
+        return thread
+      end
+    end
+  end
+end
+
 ---@param comment snacks.gh.Comment
 ---@param ctx snacks.gh.render.ctx
 function M.comment(comment, ctx)
   local ret = {} ---@type snacks.picker.Highlight[][]
+  local thread = M.find_thread(comment, ctx)
+  local resolved = thread and thread.isResolved == true
 
   local header = {} ---@type snacks.picker.Highlight[]
   H.extend(header, M.comment_header(comment, {}, ctx))
+  if resolved and not comment.replyTo then
+    H.extend(header, H.badge(ctx.opts.icons.resolved .. "Resolved", "SnacksGhResolvedBadge"))
+  end
   ret[#ret + 1] = header
 
   local annotation ---@type snacks.diff.Annotation?
@@ -533,7 +552,18 @@ function M.comment(comment, ctx)
     end
   end
 
-  vim.list_extend(ret, M.comment_body(comment, ctx))
+  local body = M.comment_body(comment, ctx)
+  if resolved then
+    -- dim the text of resolved threads, markdown highlights still apply on top
+    for _, line in ipairs(body) do
+      for _, chunk in ipairs(line) do
+        if type(chunk[1]) == "string" and chunk[2] == nil and not chunk.col then
+          chunk[2] = "SnacksGhResolved"
+        end
+      end
+    end
+  end
+  vim.list_extend(ret, body)
   local replies = M.find_reply(comment.id, ctx)
   for _, reply in ipairs(replies) do
     ret[#ret + 1] = {} -- empty line between comment and reply

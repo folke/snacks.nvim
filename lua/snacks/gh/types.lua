@@ -94,7 +94,10 @@
 ---@class snacks.gh.review.Thread
 ---@field id string
 ---@field diffSide "LEFT" | "RIGHT"
----@field comments {id: string}[]
+---@field isResolved? boolean
+---@field viewerCanResolve? boolean
+---@field viewerCanUnresolve? boolean
+---@field comments {id: string, databaseId?: number}[]
 
 ---@class snacks.gh.Review
 ---@field id string

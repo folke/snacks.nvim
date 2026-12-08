@@ -295,6 +295,70 @@ M.actions.gh_reply_to_comment = {
   end,
 }
 
+--- Find the review thread that contains the comment with the given database id
+---@param item snacks.picker.gh.Item
+---@param comment_id? number
+---@return snacks.gh.review.Thread?
+local function get_thread(item, comment_id)
+  if not comment_id then
+    return
+  end
+  for _, thread in ipairs(item.reviewThreads or {}) do
+    for _, c in ipairs(thread.comments or {}) do
+      if c.databaseId == comment_id then
+        return thread
+      end
+    end
+  end
+end
+
+---@param resolve boolean
+local function resolve_action(resolve)
+  local mutation = resolve and "resolveReviewThread" or "unresolveReviewThread"
+  ---@type snacks.gh.Action
+  return {
+    desc = resolve and "Resolve conversation" or "Unresolve conversation",
+    title = (resolve and "Resolve" or "Unresolve") .. " conversation on {type} #{number}",
+    type = "pr",
+    priority = 140,
+    icon = resolve and config.icons.resolved or config.icons.unresolved,
+    enabled = function(item, ctx)
+      local m = get_meta(item, ctx)
+      local thread = get_thread(item, m and m.comment_id)
+      if not thread then
+        return false
+      end
+      if resolve then
+        return not thread.isResolved and thread.viewerCanResolve ~= false
+      end
+      return thread.isResolved == true and thread.viewerCanUnresolve ~= false
+    end,
+    action = function(item, ctx)
+      local m = get_meta(item, ctx)
+      local thread = get_thread(item, m and m.comment_id)
+      if not thread then
+        Snacks.notify.error("No review thread found")
+        return
+      end
+      M.run(item, {
+        api = {
+          endpoint = "graphql",
+          input = {
+            query = ("mutation($threadId: ID!) { %s(input: { threadId: $threadId }) { thread { id } } }"):format(
+              mutation
+            ),
+            variables = { threadId = thread.id },
+          },
+        },
+        success = (resolve and "Resolved" or "Unresolved") .. " conversation on {type} #{number}",
+      }, ctx)
+    end,
+  }
+end
+
+M.actions.gh_resolve_thread = resolve_action(true)
+M.actions.gh_unresolve_thread = resolve_action(false)
+
 M.actions.gh_diff_comment = {
   desc = "Add diff comment",
   title = "Comment on diff in {type} #{number}",
