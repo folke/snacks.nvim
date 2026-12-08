@@ -322,10 +322,13 @@ function M.format_hunk(ctx)
 
   local parse = M.parse_hunk(ctx)
 
-  local annotations = {} ---@type table<string, snacks.picker.Highlight[][]>
+  -- multiple annotations (e.g. review threads) can target the same line
+  local annotations = {} ---@type table<string, snacks.picker.Highlight[][][]>
   for _, annotation in ipairs(ctx.opts.annotations or {}) do
     if annotation.file == block.file then
-      annotations[("%s:%d"):format(annotation.side, annotation.line)] = annotation.text
+      local key = ("%s:%d"):format(annotation.side, annotation.line)
+      annotations[key] = annotations[key] or {}
+      table.insert(annotations[key], annotation.text)
     end
   end
 
@@ -426,8 +429,8 @@ function M.format_hunk(ctx)
 
     local annot_left = "left:" .. (index[l][1] or "")
     local annot_right = "right:" .. (index[l][#parse.versions] or "")
-    local ann = annotations[annot_left] or annotations[annot_right]
-    if ann then
+    local anns = vim.list_extend(vim.list_extend({}, annotations[annot_left] or {}), annotations[annot_right] or {})
+    for _, ann in ipairs(anns) do
       vim.list_extend(
         ret,
         M.format_annotation(ann, {
