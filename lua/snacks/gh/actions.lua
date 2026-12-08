@@ -93,6 +93,25 @@ M.actions.gh_diff = {
   end,
 }
 
+M.actions.gh_diff_hunks = {
+  desc = "View PR diff (hunks)",
+  icon = " ",
+  priority = 100,
+  type = "pr",
+  title = "View diff for PR #{number} (hunks)",
+  action = function(item, ctx)
+    if not item then
+      return
+    end
+    Snacks.picker.gh_diff({
+      show_delay = 0,
+      repo = item.repo,
+      pr = item.number,
+      group = false, -- one item per hunk instead of per file
+    })
+  end,
+}
+
 M.actions.gh_open = {
   desc = "Open in buffer",
   icon = " ",
