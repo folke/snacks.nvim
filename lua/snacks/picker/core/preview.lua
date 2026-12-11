@@ -235,7 +235,9 @@ end
 ---@param buf number
 function M:set_buf(buf)
   vim.b[buf].snacks_previewed = true
-  self.win:set_buf(buf)
+  -- BufWinEnter reflows a shared man page to the width of the preview.
+  local man = vim.bo[buf].filetype == "man" and vim.startswith(vim.api.nvim_buf_get_name(buf), "man://")
+  self.win:set_buf(buf, man)
   if self.item and self.item.wo and self.win:win_valid() then
     Snacks.util.wo(self.win.win, self.item.wo)
   end
