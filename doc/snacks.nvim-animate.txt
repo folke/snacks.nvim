@@ -1,5 +1,5 @@
 *snacks-animate*                             snacks animate docs
-                                   For Neovim    Last change: 2026 December 08
+                                   For Neovim    Last change: 2026 December 11
 
 ==============================================================================
 Table of Contents                      *snacks.nvim-animate-table-of-contents*

@@ -1,5 +1,5 @@
 *snacks-keymap*                               snacks keymap docs
-                                   For Neovim    Last change: 2026 December 08
+                                   For Neovim    Last change: 2026 December 11
 
 ==============================================================================
 Table of Contents                       *snacks.nvim-keymap-table-of-contents*

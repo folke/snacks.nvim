@@ -1,5 +1,5 @@
 *snacks-rename*                               snacks rename docs
-                                   For Neovim    Last change: 2026 December 08
+                                   For Neovim    Last change: 2026 December 11
 
 ==============================================================================
 Table of Contents                       *snacks.nvim-rename-table-of-contents*

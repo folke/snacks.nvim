@@ -1,5 +1,5 @@
 *snacks-win*                                     snacks win docs
-                                   For Neovim    Last change: 2026 December 08
+                                   For Neovim    Last change: 2026 December 11
 
 ==============================================================================
 Table of Contents                          *snacks.nvim-win-table-of-contents*
