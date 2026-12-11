@@ -150,17 +150,18 @@ function M:run(picker)
   collectgarbage("stop") -- moar speed
   ---@cast finder snacks.picker.finder.async
   ---@diagnostic disable-next-line: await-in-sync
-  self.task = Async.new(function()
+  local task ---@type snacks.picker.Async
+  task = Async.new(function()
     ctx.async = Async.running()
     ---@async
     finder(function(item)
-      if #self.items >= limit then
-        return self.task:abort()
+      if #self.items >= limit or task:aborted() or picker.closed then
+        return task:abort()
       end
       if not running then
         Snacks.debug.backtrace({
           "Finder yielded after done. This is a bug.",
-          ("- aborted: `%s`"):format(self.task:aborted() or false),
+          ("- aborted: `%s`"):format(task:aborted() or false),
           "",
           "# Backtrace",
         }, {
@@ -170,13 +171,17 @@ function M:run(picker)
         return
       end
       add(item)
-      picker.matcher.task:resume()
+      if picker.matcher then
+        picker.matcher.task:resume()
+      end
       yield = yield or Async.yielder(YIELD_FIND)
       yield()
     end)
-  end):on("done", function()
+  end)
+  self.task = task
+  task:on("done", function()
     collectgarbage("restart")
-    if not self.task:aborted() then
+    if self.task == task and not task:aborted() and not picker.closed and picker.matcher then
       picker.matcher.task:resume()
       picker:update()
     end
