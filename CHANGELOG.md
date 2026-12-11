@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.32.1](https://github.com/folke/snacks.nvim/compare/v2.32.0...v2.32.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **rename:** use compatible LSP client methods ([dee45c3](https://github.com/folke/snacks.nvim/commit/dee45c30c50dbac71655b909ed29036842236873))
+
 ## [2.32.0](https://github.com/folke/snacks.nvim/compare/v2.31.0...v2.32.0) (2026-12-08)
 
 
