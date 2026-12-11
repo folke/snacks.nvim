@@ -266,6 +266,13 @@ function M.setup(ev)
         M.buf.attach(e.buf)
       end,
     })
+    vim.api.nvim_create_autocmd("BufWinEnter", {
+      pattern = "*." .. table.concat(M.config.formats, ",*."),
+      group = group,
+      callback = function(e)
+        M.buf.refresh(e.buf)
+      end,
+    })
     -- prevent altering the original image file
     vim.api.nvim_create_autocmd("BufWriteCmd", {
       pattern = "*." .. table.concat(M.config.formats, ",*."),
