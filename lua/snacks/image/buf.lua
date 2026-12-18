@@ -35,7 +35,27 @@ function M._attach(buf, opts)
     })
     opts.conceal = true
     opts.auto_resize = true
+    if not opts.src then
+      vim.b[buf].snacks_image_stamp = M.stamp(buf)
+    end
     return Snacks.image.placement.new(buf, file, opts)
+  end
+end
+
+---@param buf number
+function M.stamp(buf)
+  local convert = Snacks.image.convert
+  return convert.stamp(convert.norm(vim.api.nvim_buf_get_name(buf)))
+end
+
+-- Shows the image again if its file changed on disk since the buffer was attached.
+-- A loaded buffer shown again in a window isn't read again, so `BufReadCmd` doesn't
+-- run for it.
+---@param buf number
+function M.refresh(buf)
+  local stamp = vim.b[buf].snacks_image_stamp
+  if stamp and stamp ~= M.stamp(buf) then
+    M.attach(buf)
   end
 end
 

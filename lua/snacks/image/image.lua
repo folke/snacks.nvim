@@ -51,10 +51,12 @@ function M.new(src)
   local self = setmetatable({}, M)
   self.src = src
   self.file = self:convert()
-  if images[self.file] then
-    return images[self.file]
+  -- a PNG is shown without conversion, so its file name stays the same when it changes
+  local key = self.file .. "#" .. (self._convert.stamp or "")
+  if images[key] then
+    return images[key]
   end
-  images[self.file] = self
+  images[key] = self
   _id = _id + 1
   local bit = require("bit")
   -- generate a unique id for this nvim instance (10 bits)
