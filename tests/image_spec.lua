@@ -66,21 +66,26 @@ describe("image.convert cache files", function()
   end)
 end)
 
+-- A PNG is shown without conversion. Write the output of its identify step,
+-- so the image is ready without running ImageMagick.
+---@param src string
+---@param content string
+---@param mtime number
+---@param replace? boolean
+local function write_png(src, content, mtime, replace)
+  write(replace and src .. ".tmp" or src, content, mtime)
+  if replace then
+    assert(vim.uv.fs_rename(src .. ".tmp", src))
+  end
+  local steps = convert.convert({ src = src }).steps
+  vim.fn.mkdir(Snacks.image.config.cache, "p")
+  vim.fn.writefile({ "PNG 1x1 72x72" }, steps[#steps].file)
+end
+
 describe("image.image.new", function()
   local terminal = Snacks.image.terminal
   local request = terminal.request
   local src = dir .. "/shown.png"
-
-  -- A PNG is shown without conversion. Write the output of its identify step,
-  -- so the image is ready without running ImageMagick.
-  ---@param content string
-  ---@param mtime number
-  local function write_png(content, mtime)
-    write(src, content, mtime)
-    local steps = convert.convert({ src = src }).steps
-    vim.fn.mkdir(Snacks.image.config.cache, "p")
-    vim.fn.writefile({ "PNG 1x1 72x72" }, steps[#steps].file)
-  end
 
   before_each(function()
     terminal.request = function() end
@@ -91,16 +96,95 @@ describe("image.image.new", function()
   end)
 
   it("reuses the image of an unchanged file", function()
-    write_png("x", 1000)
+    write_png(src, "x", 1000)
     assert.are.equal(Snacks.image.image.new(src), Snacks.image.image.new(src))
   end)
 
   it("creates a new image when the file changes", function()
-    write_png("x", 1000)
+    write_png(src, "x", 1000)
     local before = Snacks.image.image.new(src)
-    write_png("xy", 2000)
+    write_png(src, "xy", 2000)
     local after = Snacks.image.image.new(src)
     assert.are_not.equal(before.id, after.id)
+  end)
+end)
+
+describe("image.inline", function()
+  local terminal = Snacks.image.terminal
+  local request, env = terminal.request, terminal._env
+  local new_fs_event = vim.uv.new_fs_event
+  local buf ---@type number
+  local src ---@type string
+  local inline ---@type snacks.image.inline
+
+  before_each(function()
+    terminal._env = { name = "test", placeholders = true }
+    terminal.request = function() end
+    buf = vim.api.nvim_create_buf(true, false)
+    src = dir .. "/inline-" .. buf .. ".png"
+    write_png(src, "x", 1000)
+    vim.api.nvim_buf_set_name(buf, dir .. "/note-" .. buf .. ".md")
+    vim.api.nvim_set_current_buf(buf)
+    vim.bo[buf].filetype = "markdown"
+    local link = "![](" .. vim.fs.basename(src) .. ")"
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "Note", "", link, "", link, "" })
+    vim.cmd.redraw()
+  end)
+
+  after_each(function()
+    vim.uv.new_fs_event = new_fs_event
+    vim.api.nvim_buf_delete(buf, { force = true })
+    Snacks.image.placement.clean(buf)
+    terminal.request, terminal._env = request, env
+  end)
+
+  -- Both references should share one image and each have its own placement.
+  local function shown()
+    local stamp = convert.stamp(src)
+    local image ---@type snacks.Image
+    assert(vim.wait(2000, function()
+      local placements = vim.tbl_values(inline:visible())
+      if #placements == 2 then
+        image = placements[1].img
+        return image == placements[2].img and image._convert.stamp == stamp
+      end
+    end))
+    return image
+  end
+
+  it("refreshes idle embeds after a replacement and a subsequent overwrite", function()
+    inline = Snacks.image.inline.new(buf)
+    local first = shown()
+    write_png(src, "y", 2000, true)
+    local second = shown()
+    assert.are.same({}, first.placements)
+    write_png(src, "zz", 2000)
+    shown()
+    assert.are.same({}, second.placements)
+  end)
+
+  it("checks again on window entry when watching is unavailable", function()
+    vim.uv.new_fs_event = function() end
+    inline = Snacks.image.inline.new(buf)
+    local first = shown()
+    vim.cmd.new()
+    write_png(src, "y", 2000)
+    vim.cmd.close()
+    shown()
+    assert.are.same({}, first.placements)
+  end)
+
+  it("stops watching a hidden note and refreshes it when shown again", function()
+    inline = Snacks.image.inline.new(buf)
+    local first = shown()
+    local handle = assert(vim.tbl_values(inline.watches)[1])
+    vim.cmd.enew()
+    assert.is_true(handle:is_closing())
+    write_png(src, "y", 2000)
+    vim.api.nvim_set_current_buf(buf)
+    vim.cmd.redraw()
+    shown()
+    assert.are.same({}, first.placements)
   end)
 end)
 
