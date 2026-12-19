@@ -99,6 +99,20 @@ describe("fuzzy matching", function()
 end)
 
 describe("smartcase matching", function()
+  it("scores complete UTF-8 matches consistently with exact matches", function()
+    local matcher = require("snacks.picker.core.matcher").new()
+    local item = { text = "Аудио.md", idx = 1, score = 0 }
+    matcher:init("^аудио")
+    local exact = matcher:match(item)
+    matcher:init("аудио")
+    assert(matcher:match(item) == exact)
+
+    matcher:init("ао")
+    local path = "а" .. string.rep("x", 53) .. "о.md"
+    local long = { text = path, file = path, idx = 2, score = 0 }
+    assert(matcher:update({}, long))
+  end)
+
   local cases = {
     { "аудио", "Аудио.md", { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 } },
     { "ао", "Аудио.md", { 1, 2, 9, 10 } },

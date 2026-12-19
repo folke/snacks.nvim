@@ -686,11 +686,17 @@ function M:fuzzy_find(str, str_orig, pattern, init)
     return
   end
   self.score:init(str_orig, from)
+  -- Score every byte of a matched character, as Score:get does for exact matches.
+  for col = from + 1, last do
+    self.score:update(col)
+  end
   for i = 2, #pattern do
     local first
     first, last = string.find(str, pattern[i], last + 1, true)
     if first and last then
-      self.score:update(first)
+      for col = first, last do
+        self.score:update(col)
+      end
     else
       return
     end
