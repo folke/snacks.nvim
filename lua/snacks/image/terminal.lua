@@ -24,6 +24,12 @@ local environments = {
     placeholders = false,
   },
   {
+    name = "rex",
+    terminal = "rex",
+    supported = true,
+    placeholders = true,
+  },
+  {
     name = "tmux",
     env = { TERM = "tmux", TMUX = true },
     setup = function()
