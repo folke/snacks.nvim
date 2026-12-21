@@ -185,7 +185,13 @@ function M.resolve(buf, src)
   if s then
     return s
   end
+  local page = src:match("(#page=%d+)$") or ""
+  if page ~= "" then
+    src = src:sub(1, -#page - 1)
+  end
   if not src:find("^%w%w+://") then
+    local original = src
+    local resolved = vim.b[buf].snacks_image_resolved or {}
     local cwd = uv.cwd() or "."
     local checks = { [src] = true }
     for _, root in ipairs({ cwd, vim.fs.dirname(file) }) do
@@ -197,15 +203,25 @@ function M.resolve(buf, src)
         end
       end
     end
+    local found = false
     for f in pairs(checks) do
       if vim.fn.filereadable(f) == 1 then
         src = uv.fs_realpath(f) or f
+        found = true
         break
       end
     end
+    if found then
+      resolved[original] = src
+      vim.b[buf].snacks_image_resolved = resolved
+    elseif resolved[original] then
+      src = resolved[original]
+    elseif not original:match("^/") and not original:match("^%a:[/\\]") then
+      src = vim.fs.joinpath(vim.fs.dirname(file), original)
+    end
     src = svim.fs.normalize(src)
   end
-  return src
+  return src .. page
 end
 
 ---@param buf number

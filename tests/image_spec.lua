@@ -163,6 +163,18 @@ describe("image.inline", function()
     assert.are.same({}, second.placements)
   end)
 
+  it("keeps watching a missing image until it returns", function()
+    inline = Snacks.image.inline.new(buf)
+    local first = shown()
+    vim.uv.fs_unlink(src)
+    assert(vim.wait(2000, function()
+      return next(first.placements) == nil
+    end))
+    assert.is_not_nil(next(inline.watches))
+    write_png(src, "returned", 3000)
+    shown()
+  end)
+
   it("checks again on window entry when watching is unavailable", function()
     vim.uv.new_fs_event = function() end
     inline = Snacks.image.inline.new(buf)
@@ -218,6 +230,12 @@ describe("image.buf.refresh", function()
 
   it("attaches a changed image again", function()
     write(src, "xy", 2000)
+    buf_mod.refresh(buf)
+    assert.are.same({ buf }, attached)
+  end)
+
+  it("reattaches a previously missing image", function()
+    vim.b[buf].snacks_image_stamp = false
     buf_mod.refresh(buf)
     assert.are.same({ buf }, attached)
   end)

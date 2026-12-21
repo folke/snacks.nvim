@@ -149,48 +149,56 @@ function M:update()
       end
     end
     for _, i in ipairs(imgs) do
-      local img ---@type snacks.image.Placement?
-      for v, o in pairs(visible) do
-        if o.img.src == i.src and not stale[o.img] then
-          img = o
-          visible[v] = nil
-          break
-        end
-      end
-      if not img then
-        stats.new = stats.new + 1
-        img = Snacks.image.placement.new(
-          self.buf,
-          i.src,
-          Snacks.config.merge({}, Snacks.image.config.doc, {
-            pos = i.pos,
-            range = i.range,
-            inline = true,
-            conceal = vim.b[self.buf].snacks_image_conceal or conceal(i.lang, i.type),
-            type = i.type,
-            ---@param p snacks.image.Placement
-            on_update = function(p)
-              for _, eid in ipairs(p.eids) do
-                self.idx[eid] = p
-              end
-            end,
-          })
-        )
-        for _, eid in ipairs(img.eids) do
-          self.idx[eid] = img
-        end
-        self.imgs[img.id] = img
-      else
-        stats.update = stats.update + 1
-        img.opts.pos = i.pos
-        img.opts.range = i.range
-        img:update()
-      end
-      local c = img.img._convert
-      if c and c.stamp and not i.content then
-        local dir = vim.fs.dirname(c.src)
+      local src = Snacks.image.convert.norm((Snacks.image.convert.get_page(i.src)))
+      local missing = not i.content and not Snacks.image.convert.is_uri(src) and not uv.fs_stat(src)
+      if missing then
+        local dir = vim.fs.dirname(src)
         files[dir] = files[dir] or {}
-        files[dir][vim.fs.basename(c.src)] = true
+        files[dir][vim.fs.basename(src)] = true
+      else
+        local img ---@type snacks.image.Placement?
+        for v, o in pairs(visible) do
+          if o.img.src == i.src and not stale[o.img] then
+            img = o
+            visible[v] = nil
+            break
+          end
+        end
+        if not img then
+          stats.new = stats.new + 1
+          img = Snacks.image.placement.new(
+            self.buf,
+            i.src,
+            Snacks.config.merge({}, Snacks.image.config.doc, {
+              pos = i.pos,
+              range = i.range,
+              inline = true,
+              conceal = vim.b[self.buf].snacks_image_conceal or conceal(i.lang, i.type),
+              type = i.type,
+              ---@param p snacks.image.Placement
+              on_update = function(p)
+                for _, eid in ipairs(p.eids) do
+                  self.idx[eid] = p
+                end
+              end,
+            })
+          )
+          for _, eid in ipairs(img.eids) do
+            self.idx[eid] = img
+          end
+          self.imgs[img.id] = img
+        else
+          stats.update = stats.update + 1
+          img.opts.pos = i.pos
+          img.opts.range = i.range
+          img:update()
+        end
+        local c = img.img._convert
+        if c and not Snacks.image.convert.is_uri(c.src) and not i.content then
+          local dir = vim.fs.dirname(c.src)
+          files[dir] = files[dir] or {}
+          files[dir][vim.fs.basename(c.src)] = true
+        end
       end
     end
     self:watch(files)

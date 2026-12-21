@@ -36,7 +36,7 @@ function M._attach(buf, opts)
     opts.conceal = true
     opts.auto_resize = true
     if not opts.src then
-      vim.b[buf].snacks_image_stamp = M.stamp(buf)
+      vim.b[buf].snacks_image_stamp = M.stamp(buf) or false
     end
     return Snacks.image.placement.new(buf, file, opts)
   end
@@ -54,7 +54,7 @@ end
 ---@param buf number
 function M.refresh(buf)
   local stamp = vim.b[buf].snacks_image_stamp
-  if stamp and stamp ~= M.stamp(buf) then
+  if stamp ~= nil and stamp ~= (M.stamp(buf) or false) then
     M.attach(buf)
   end
 end
