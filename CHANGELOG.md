@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.32.1](https://github.com/folke/snacks.nvim/compare/v2.32.0...v2.32.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **config:** type variadic overrides as optional tables ([e82adc4](https://github.com/folke/snacks.nvim/commit/e82adc4d93685d3559e4fc8e34c78a38ac196b99))
+* **explorer:** refresh git status after external commits ([f0b5369](https://github.com/folke/snacks.nvim/commit/f0b53692ffae53647b2cfd2627e8d9254994fa04)), closes [#2030](https://github.com/folke/snacks.nvim/issues/2030)
+* **picker.diff:** preserve background on wrapped lines ([cd02b85](https://github.com/folke/snacks.nvim/commit/cd02b85b5a8466ffba2175b670108406a2d9eb61)), closes [#2490](https://github.com/folke/snacks.nvim/issues/2490)
+* **picker.select:** floor list height to avoid fractional dim ([#2871](https://github.com/folke/snacks.nvim/issues/2871)) ([917e268](https://github.com/folke/snacks.nvim/commit/917e268cb750885f82e75c6d168c4d937aac1f7e)), closes [#2539](https://github.com/folke/snacks.nvim/issues/2539)
+* **rename:** use compatible LSP client methods ([dee45c3](https://github.com/folke/snacks.nvim/commit/dee45c30c50dbac71655b909ed29036842236873))
+
+
+### Performance Improvements
+
+* **scroll:** avoid stalls on large jumps ([e6958d3](https://github.com/folke/snacks.nvim/commit/e6958d3f43c4f90805e4bf0b78d6b265666d1af8))
+
 ## [2.32.0](https://github.com/folke/snacks.nvim/compare/v2.31.0...v2.32.0) (2026-12-08)
 
 
