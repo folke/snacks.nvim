@@ -19,7 +19,14 @@ function M.new(picker)
   self.mode = vim.fn.mode()
   picker.matcher:init(self.filter.pattern)
 
-  self.win = Snacks.win(Snacks.win.resolve(picker.opts.win.input, {
+  local defaults = {
+    wo = {
+      statuscolumn = self:statuscolumn(),
+      cursorline = false,
+      winhighlight = Snacks.picker.highlight.winhl("SnacksPickerInput"),
+    },
+  }
+  self.win = Snacks.win(Snacks.win.resolve(defaults, picker.opts.win.input, {
     show = false,
     enter = false,
     height = 1,
@@ -43,11 +50,6 @@ function M.new(picker)
     bo = {
       filetype = "snacks_picker_input",
       buftype = "prompt",
-    },
-    wo = {
-      statuscolumn = self:statuscolumn(),
-      cursorline = false,
-      winhighlight = Snacks.picker.highlight.winhl("SnacksPickerInput"),
     },
   }))
 
