@@ -963,10 +963,15 @@ function M:fixbuf()
 end
 
 ---@param buf number
-function M:set_buf(buf)
+---@param noautocmd? boolean
+function M:set_buf(buf, noautocmd)
   assert(self:valid(), "Window is not valid")
   self.buf = buf
-  vim.api.nvim_win_set_buf(self.win, buf)
+  if noautocmd then
+    vim.cmd(("noautocmd call nvim_win_set_buf(%d, %d)"):format(self.win, buf))
+  else
+    vim.api.nvim_win_set_buf(self.win, buf)
+  end
   Snacks.util.wo(self.win, self.opts.wo)
 end
 
