@@ -25,7 +25,6 @@ function M.start(path, cb)
       M.refresh()
     end
   end)
-  M._watches[path] = handle
   if not ok then
     Snacks.notify.error("Failed to watch " .. path .. ": " .. err)
     if not handle:is_closing() then
@@ -33,6 +32,7 @@ function M.start(path, cb)
     end
     return
   end
+  M._watches[path] = handle
 end
 
 ---@param path string
@@ -86,16 +86,44 @@ function M.watch()
   end
 
   for cwd in pairs(cwds) do
-    -- Watch git index
     local root = Snacks.git.get_root(cwd)
     if root then
-      used[root .. "/.git"] = true
-      M.start(root .. "/.git", function(file)
-        if vim.fs.basename(file) == "index" then
+      local gitdir = root .. "/.git"
+      local stat = uv.fs_stat(gitdir)
+      if stat and stat.type == "file" then
+        -- Linked worktrees and submodules store the actual Git directory in a gitfile.
+        local ok, lines = pcall(vim.fn.readfile, gitdir, "", 1)
+        local path = ok and lines[1] and lines[1]:match("^gitdir: (.+)$")
+        if path then
+          local absolute = path:sub(1, 1) == "/" or (jit.os == "Windows" and path:match("^%a:[/\\]"))
+          gitdir = svim.fs.normalize(absolute and path or root .. "/" .. path)
+        end
+        stat = uv.fs_stat(gitdir)
+      end
+      if stat and stat.type == "directory" then
+        local function refresh()
           Git.refresh(root)
           M.refresh()
         end
-      end)
+        used[gitdir] = true
+        M.start(gitdir, function(file)
+          local name = vim.fs.basename(file)
+          if file == gitdir or name == "index" or name == "HEAD" or name == "logs" then
+            refresh()
+          end
+        end)
+        -- A commit can update the current ref and reflog without touching the index.
+        local logs = gitdir .. "/logs"
+        local log_stat = uv.fs_stat(logs)
+        if log_stat and log_stat.type == "directory" then
+          used[logs] = true
+          M.start(logs, function(file)
+            if file == logs or vim.fs.basename(file) == "HEAD" then
+              refresh()
+            end
+          end)
+        end
+      end
     end
 
     -- Watch open directories

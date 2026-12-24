@@ -64,9 +64,9 @@ function M.update(cwd, opts)
       "--no-optional-locks",
       "status",
       "--porcelain=v1",
-      "--ignored=matching",
       "-z",
-      opts.untracked and "-unormal" or "-uno",
+      "-unormal",
+      "--ignored=matching", -- incompatible with -uno; filter untracked entries below
     },
   }, function()
     handle:close()
@@ -84,7 +84,7 @@ function M.update(cwd, opts)
     for _, line in ipairs(vim.split(output, "\0")) do
       if line ~= "" then
         local status, file = line:match("^(..) (.+)$")
-        if status then
+        if status and (opts.untracked or status ~= "??") then
           ret[#ret + 1] = {
             status = status,
             file = root .. "/" .. file,
