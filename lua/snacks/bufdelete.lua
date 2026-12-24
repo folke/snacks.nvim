@@ -30,7 +30,7 @@ function M.delete(opts)
 
   if type(opts.filter) == "function" then
     for _, b in ipairs(vim.tbl_filter(opts.filter, vim.api.nvim_list_bufs())) do
-      if vim.bo[b].buflisted then
+      if vim.api.nvim_buf_is_valid(b) and vim.bo[b].buflisted then
         M.delete(vim.tbl_extend("force", {}, opts, { buf = b, filter = false }))
       end
     end
