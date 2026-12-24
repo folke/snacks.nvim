@@ -1,4 +1,4 @@
----@module 'luassert'
+-- luadev: luassert
 
 vim.g.mapleader = " "
 
