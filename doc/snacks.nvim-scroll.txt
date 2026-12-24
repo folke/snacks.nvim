@@ -55,6 +55,7 @@ Similar plugins:
         duration = { step = 5, total = 50 },
         easing = "linear",
       },
+      max_lines = 1000, -- skip animation for jumps larger than this many buffer lines
       -- what buffers to animate
       filter = function(buf)
         return vim.g.snacks_scroll ~= false and vim.b[buf].snacks_scroll ~= false and vim.bo[buf].buftype ~= "terminal"

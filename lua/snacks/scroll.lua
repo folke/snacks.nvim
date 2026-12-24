@@ -36,6 +36,7 @@ local defaults = {
     duration = { step = 5, total = 50 },
     easing = "linear",
   },
+  max_lines = 1000, -- skip animation for jumps larger than this many buffer lines
   -- what buffers to animate
   filter = function(buf)
     return vim.g.snacks_scroll ~= false and vim.b[buf].snacks_scroll ~= false and vim.bo[buf].buftype ~= "terminal"
@@ -232,6 +233,9 @@ function M.disable()
     return
   end
   M.enabled = false
+  for _, state in pairs(states) do
+    state:stop()
+  end
   states = {}
   vim.api.nvim_del_augroup_by_name("snacks_scroll")
 end
@@ -285,7 +289,15 @@ function M.check(win)
     stats.mousescroll = stats.mousescroll + 1
     state.current = vim.deepcopy(state.view)
     return
-  elseif math.abs(state.view.topline - state.current.topline) <= 1 then
+  end
+
+  local distance = math.abs(state.view.topline - state.current.topline)
+  if distance > config.max_lines then
+    state:stop()
+    stats.skipped = stats.skipped + 1
+    state:update()
+    return
+  elseif distance <= 1 then
     stats.skipped = stats.skipped + 1
     state.current = vim.deepcopy(state.view)
     return
@@ -297,6 +309,8 @@ function M.check(win)
   state.target = vim.deepcopy(state.view)
   state:stop() -- stop any ongoing animation
   state:wo({ virtualedit = "all", scrolloff = 0 })
+  local conceal = vim.wo[win].conceallevel
+  local approximate = conceal > 0
 
   local now = uv.hrtime()
   local repeat_delta = (now - state.last) / 1e6
@@ -318,11 +332,35 @@ function M.check(win)
     vim.fn.winrestview(state.current) -- reset to current state
     move_from = vim.fn.winline()
     state:update()
-    -- calculate the amount of lines to scroll, taking folds into account
-    scrolls = scroll_lines(state.win, state.current, state.target)
+    -- Avoid running conceal queries for every intervening row.
+    if approximate then
+      vim.wo[win].conceallevel = 0
+      local ok, height = pcall(scroll_lines, win, state.current, state.target)
+      vim.wo[win].conceallevel = conceal
+      if not ok then
+        state:stop()
+        error(height)
+      end
+      scrolls = height
+    else
+      scrolls = scroll_lines(win, state.current, state.target)
+    end
     col_from = vim.fn.virtcol({ state.current.lnum, state.current.col })
     col_to = vim.fn.virtcol({ state.target.lnum, state.target.col })
   end)
+
+  local function finish()
+    state:stop()
+    vim.fn.winrestview(state.target)
+    state:update()
+  end
+
+  local grace = 50 * 1e6 -- ns
+  local started = uv.hrtime()
+  if started - now > grace or scrolls == 0 then
+    vim.api.nvim_win_call(win, finish)
+    return
+  end
 
   local down = state.target.topline > state.current.topline
     or (state.target.topline == state.current.topline and state.target.topfill < state.current.topfill)
@@ -336,10 +374,8 @@ function M.check(win)
     end
 
     vim.api.nvim_win_call(win, function()
-      if ctx.done then
-        vim.fn.winrestview(state.target)
-        state:update()
-        state:stop()
+      if ctx.done or uv.hrtime() - started > ctx.anim.duration * 1e6 + grace then
+        finish()
         return
       end
 
@@ -374,6 +410,12 @@ function M.check(win)
       end
 
       state:update()
+      -- The estimate is in unconcealed screen lines. Don't display a frame
+      -- that reaches or passes the target buffer line.
+      local top = state.current.topline
+      if approximate and ((down and top >= state.target.topline) or (not down and top <= state.target.topline)) then
+        finish()
+      end
     end)
   end, opts)
 end
