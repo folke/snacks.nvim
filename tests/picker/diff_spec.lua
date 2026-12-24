@@ -560,4 +560,74 @@ describe("picker.diff", function()
       assert.equals(0, #blocks[1].hunks) -- no hunks = no changes
     end)
   end)
+
+  describe("annotations", function()
+    local format = require("snacks.picker.util.diff").format
+
+    local lines = {
+      "diff --git a/file.txt b/file.txt",
+      "--- a/file.txt",
+      "+++ b/file.txt",
+      "@@ -1,3 +1,3 @@",
+      " one",
+      "-two",
+      "+TWO",
+      " three",
+    }
+
+    ---@param side "left"|"right"
+    ---@param line number
+    ---@param msg string
+    local function annotation(side, line, msg)
+      return { file = "file.txt", side = side, line = line, text = { { { msg } } } }
+    end
+
+    --- Renders the diff and returns the row of each needle (nil when missing)
+    ---@param annotations snacks.diff.Annotation[]
+    ---@param needles string[]
+    local function rows(annotations, needles)
+      local ret = {} ---@type table<string, number>
+      for r, line in ipairs(format(lines, { annotations = annotations })) do
+        local text = {} ---@type string[]
+        for _, chunk in ipairs(line) do
+          if type(chunk[1]) == "string" then
+            text[#text + 1] = chunk[1]
+          end
+        end
+        local str = table.concat(text)
+        for _, needle in ipairs(needles) do
+          if str:find(needle, 1, true) then
+            assert.is_nil(ret[needle], needle .. " rendered more than once")
+            ret[needle] = r
+          end
+        end
+      end
+      return ret
+    end
+
+    it("renders a single annotation below its line", function()
+      local r = rows({ annotation("right", 2, "note") }, { "TWO", "note", "three" })
+      assert.is_true(r.TWO < r.note and r.note < r.three)
+    end)
+
+    it("renders all annotations for the same line, in order", function()
+      local r = rows({
+        annotation("right", 2, "thread A"),
+        annotation("right", 2, "thread B"),
+      }, { "TWO", "thread A", "thread B", "three" })
+      assert.is_not_nil(r["thread A"])
+      assert.is_not_nil(r["thread B"])
+      assert.is_true(r.TWO < r["thread A"] and r["thread A"] < r["thread B"] and r["thread B"] < r.three)
+    end)
+
+    it("renders left and right annotations of a context line", function()
+      local r = rows({
+        annotation("right", 3, "right note"),
+        annotation("left", 3, "left note"),
+      }, { "three", "left note", "right note" })
+      assert.is_not_nil(r["left note"])
+      assert.is_not_nil(r["right note"])
+      assert.is_true(r.three < r["left note"] and r["left note"] < r["right note"])
+    end)
+  end)
 end)
