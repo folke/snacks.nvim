@@ -69,6 +69,8 @@ local defaults = {
     logo = " ",
     user= " ",
     checkmark = " ",
+    resolved = " ",
+    unresolved = " ",
     crossmark = " ",
     block = "■",
     file = " ",
@@ -154,6 +156,8 @@ Snacks.util.set_hl({
   OwnerBadge = "DiagnosticError",
   BotBadge = { fg = Snacks.util.color({ "NonText", "SignColumn", "FoldColumn" }) },
   ReactionBadge = "Special",
+  ResolvedBadge = "SnacksGhPurple",
+  Resolved = "Comment",
   AssocBadge = {}, -- will be set to inverse of Normal
   StatBadge = "Special",
   PrClean = "DiagnosticInfo",
