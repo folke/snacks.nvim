@@ -30,9 +30,22 @@ function M.setup(event)
 
     local group = vim.api.nvim_create_augroup("snacks.explorer", { clear = true })
 
+    ---@type table<number, boolean>
+    local opening = {}
+
     local function handle(ev)
       if ev.file ~= "" and vim.fn.isdirectory(ev.file) == 1 then
-        local picker = M.open({ cwd = ev.file })
+        -- `:tab drop {dir}` (used by `nvim --remote-tab`) runs `:tab all` and then `:rewind`.
+        -- Both trigger `BufEnter` for the directory buffer before the picker shows.
+        -- Open one picker, but delete the buffer each time, because `:rewind` loads it again.
+        local picker ---@type snacks.Picker?
+        if not opening[ev.buf] then
+          opening[ev.buf] = true
+          vim.schedule(function()
+            opening[ev.buf] = nil
+          end)
+          picker = M.open({ cwd = ev.file })
+        end
         if picker and vim.v.vim_did_enter == 0 then
           -- clear bufname so we don't try loading this one again
           vim.api.nvim_buf_set_name(ev.buf, "")
