@@ -1,5 +1,5 @@
 *snacks-layout*                               snacks layout docs
-                                   For Neovim    Last change: 2026 December 11
+                                   For Neovim    Last change: 2026 December 24
 
 ==============================================================================
 Table of Contents                       *snacks.nvim-layout-table-of-contents*

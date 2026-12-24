@@ -1,5 +1,5 @@
 *snacks-scope*                                 snacks scope docs
-                                   For Neovim    Last change: 2026 December 11
+                                   For Neovim    Last change: 2026 December 24
 
 ==============================================================================
 Table of Contents                        *snacks.nvim-scope-table-of-contents*
