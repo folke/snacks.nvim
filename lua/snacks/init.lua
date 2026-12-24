@@ -99,10 +99,10 @@ function M.config.example(snack, name, opts)
   return ok and vim.tbl_deep_extend("force", {}, vim.deepcopy(ret), opts or {}) or {}
 end
 
----@generic T: table
+---@generic T
 ---@param snack string
 ---@param defaults T
----@param ... T[]
+---@param ... T?
 ---@return T
 function M.config.get(snack, defaults, ...)
   local merge, todo = {}, { defaults, config[snack] or {}, ... }
