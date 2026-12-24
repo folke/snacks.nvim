@@ -111,10 +111,10 @@ function M.env()
   if M._env then
     return M._env
   end
-  if not M._terminal then
+  if not M._terminal or M._terminal.undecided then
     M.detect()
   end
-  M._env = {
+  local env = { ---@type snacks.image.Env
     name = "",
     env = {},
   }
@@ -137,22 +137,31 @@ function M.env()
       end
     end
     if e.detected then
-      M._env.name = M._env.name .. "/" .. e.name
+      env.name = env.name .. "/" .. e.name
       if e.supported ~= nil then
-        M._env.supported = e.supported
+        env.supported = e.supported
       end
       if e.placeholders ~= nil then
-        M._env.placeholders = e.placeholders
+        env.placeholders = e.placeholders
       end
-      M._env.transform = e.transform or M._env.transform
-      M._env.remote = e.remote or M._env.remote
+      env.transform = e.transform or env.transform
+      env.remote = e.remote or env.remote
       if e.setup then
         e.setup()
       end
     end
   end
-  M._env.name = M._env.name:gsub("^/", "")
-  return M._env
+  env.name = env.name:gsub("^/", "")
+  if not M._terminal.undecided then
+    M._env = env
+  end
+  return env
+end
+
+--- Whether tmux couldn't tell yet which terminal it runs in. The next detection asks again.
+function M.undecided()
+  M.env()
+  return M._terminal ~= nil and M._terminal.undecided or false
 end
 
 ---@param opts table<string, string|number>|{data?: string}
@@ -208,9 +217,35 @@ function M.detect(cb)
   end, 10)
 end
 
+--- Asks tmux which terminal its client runs in.
+---@return {terminal: string, version: string, undecided: boolean}?
+function M.tmux_client()
+  local format = "#{client_termname}|#{client_created}|#{client_termtype}"
+  local ok, out = pcall(vim.fn.system, { "tmux", "display-message", "-p", format })
+  local termname, created, termtype = (ok and out or ""):match("^([^|]*)|(%d*)|([^\n]*)")
+  if not termname then
+    return
+  end
+  local name = termname:gsub("^xterm%-", "")
+  for _, e in ipairs(environments) do
+    if e.terminal and name:lower():find(e.terminal, 1, true) then
+      return { terminal = name, version = "unknown", undecided = false }
+    end
+  end
+  -- `client_termname` is only the client's $TERM, often xterm-256color over SSH.
+  -- `client_termtype` is its XTVERSION reply, such as "ghostty 1.2.0".
+  local term, version = termtype:match("^(%S+)%s*(.*)$")
+  if term then
+    return { terminal = term, version = version, undecided = false }
+  end
+  -- Without a client, or before a new one replies, there is no answer yet.
+  local age = os.time() - (tonumber(created) or os.time())
+  return { terminal = name, version = "unknown", undecided = age < 5 }
+end
+
 ---@param cb fun(term: snacks.image.Terminal)
 function M._detect(cb)
-  if M._terminal then
+  if M._terminal and not M._terminal.undecided then
     if M._terminal.pending then
       table.insert(M._terminal.pending, cb)
       return
@@ -223,6 +258,7 @@ function M._detect(cb)
   ---@field version? string
   ---@field supported? boolean
   ---@field placeholders? boolean
+  ---@field undecided? boolean tmux had no answer yet, so detect again next time
   local ret = {
     terminal = "unknown",
     version = "unknown",
@@ -257,9 +293,9 @@ function M._detect(cb)
     -- See: https://github.com/folke/snacks.nvim/issues/2332
     local ok, out = pcall(vim.fn.system, { "tmux", "show", "-g", "extended-keys" })
     if ok and vim.trim(out):find(" on$") then
-      ok, out = pcall(vim.fn.system, { "tmux", "display-message", "-p", "#{client_termname}" })
-      if ok then
-        ret.terminal = vim.trim(out):gsub("^xterm%-", "")
+      local client = M.tmux_client()
+      if client then
+        ret.terminal, ret.version, ret.undecided = client.terminal, client.version, client.undecided
         return vim.schedule(on_done)
       end
     end

@@ -441,6 +441,19 @@ function M._attach(buf)
   if vim.b[buf].snacks_image_attached then
     return
   end
+  local group = vim.api.nvim_create_augroup("snacks.image.doc." .. buf, { clear = true })
+  if Snacks.image.terminal.undecided() then
+    -- Ask again when the user does something, since a tmux client is attached by then
+    vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorMoved" }, {
+      group = group,
+      buffer = buf,
+      once = true,
+      callback = vim.schedule_wrap(function()
+        M._attach(buf)
+      end),
+    })
+    return
+  end
   vim.b[buf].snacks_image_attached = true
   local inline = Snacks.image.config.doc.inline and Snacks.image.terminal.env().placeholders
   local float = Snacks.image.config.doc.float and not inline
@@ -452,7 +465,6 @@ function M._attach(buf)
   if inline then
     Snacks.image.inline.new(buf)
   else
-    local group = vim.api.nvim_create_augroup("snacks.image.doc." .. buf, { clear = true })
     vim.api.nvim_create_autocmd({ "CursorMoved" }, {
       group = group,
       buffer = buf,
