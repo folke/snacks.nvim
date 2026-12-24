@@ -8,6 +8,8 @@ M.actions = Actions.actions
 
 ---@type table<snacks.Picker, snacks.picker.explorer.State>
 M._state = setmetatable({}, { __mode = "k" })
+---@type table<snacks.picker.explorer.Config, boolean>
+local auto_filename_only = setmetatable({}, { __mode = "k" })
 local uv = vim.uv or vim.loop
 
 ---@class snacks.picker.explorer.Item: snacks.picker.finder.Item
@@ -154,7 +156,12 @@ end
 ---@param opts snacks.picker.explorer.Config
 function M.setup(opts)
   local searching = false
-  return Snacks.config.merge(opts, {
+  local auto = auto_filename_only[opts]
+  if auto == nil then
+    local file_fmt = opts.formatters and opts.formatters.file
+    auto = not (file_fmt and file_fmt.filename_only == false)
+  end
+  opts = Snacks.config.merge(opts, {
     actions = {
       confirm = Actions.actions.confirm,
     },
@@ -173,10 +180,12 @@ function M.setup(opts)
     },
     formatters = {
       file = {
-        filename_only = opts.tree,
+        filename_only = auto and opts.tree or false,
       },
     },
   })
+  auto_filename_only[opts] = auto
+  return opts
 end
 
 ---@param picker snacks.Picker
@@ -191,11 +200,18 @@ end
 ---@type snacks.picker.finder
 function M.explorer(opts, ctx)
   local state = M.get_state(ctx.picker)
+  local auto = auto_filename_only[ctx.picker.opts]
 
   ctx.picker.matcher.opts.keep_parents = false
   if state:setup(ctx) then
-    ctx.picker.matcher.opts.keep_parents = true
+    ctx.picker.matcher.opts.keep_parents = opts.tree
+    if auto then
+      ctx.picker.opts.formatters.file.filename_only = opts.tree
+    end
     return M.search(opts, ctx)
+  end
+  if auto then
+    ctx.picker.opts.formatters.file.filename_only = true
   end
 
   -- initial on_find (typically for follow_file), has to be done both for:
