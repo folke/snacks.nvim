@@ -155,8 +155,8 @@ function M.new(opts)
     end
   end)
 
-  -- update layout on VimResized
-  self.root:on("VimResized", function()
+  -- WinResized only starts firing after the first redraw.
+  self.root:on({ "UIEnter", "VimResized" }, function()
     if not self.root:on_current_tab() then
       return
     end

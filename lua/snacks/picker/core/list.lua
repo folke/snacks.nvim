@@ -118,7 +118,7 @@ function M.new(picker)
     self:update()
   end)
 
-  self.win:on("WinResized", function()
+  self.win:on({ "UIEnter", "WinResized" }, function()
     if not self.win:win_valid() then
       return
     end
