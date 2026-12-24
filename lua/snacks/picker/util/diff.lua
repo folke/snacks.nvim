@@ -63,6 +63,13 @@ Snacks.util.set_hl({
 }, { default = true, prefix = "Snacks" })
 
 local H = Snacks.picker.highlight
+
+---@param line snacks.picker.Highlight[]
+---@param hl string
+local function highlight_wrap_gaps(line, hl)
+  -- Wrap padding has no buffer text, so text highlights don't cover it.
+  line[#line + 1] = { col = 0, end_col = H.offset(line), hl_group = hl, hl_eol = true, priority = 90 }
+end
 local U = Snacks.picker.util
 
 ---@param diff string|string[]|snacks.picker.Diff
@@ -188,6 +195,7 @@ function M.format_block_header(ctx)
     file[#file + 1] = { block.file }
   end
   H.insert_hl(file, "SnacksDiffHeader")
+  highlight_wrap_gaps(file, "SnacksDiffHeader")
   H.add_eol(file, "SnacksDiffHeader")
   ret[#ret + 1] = file
 
@@ -446,6 +454,7 @@ function M.format_hunk(ctx)
     end
     H.insert_hl(vl, hl)
     H.extend(line, vl)
+    highlight_wrap_gaps(line, hl)
     H.add_eol(line, hl)
   end
   return ret
