@@ -164,8 +164,17 @@ end
 
 ---@param url string
 function M.get_repo(url)
-  local path = url:find("^http") and url:gsub("^https?://[^/]+/", "") or url:gsub("^[^/]+/", "")
-  return path:match("([^/]+/[^/]+)") --[[@as string?]]
+  local host, repo = url:gsub("^https?://", ""):match("^([^/]+)/([^/]+/[^/]+)")
+  if host and repo then
+    return host == "github.com" and repo or host .. "/" .. repo
+  end
+end
+
+---@param repo string
+---@return string path, string? hostname
+function M.split_repo(repo)
+  local host, path = repo:match("^([^/]+)/([^/]+/[^/]+)$")
+  return path or repo, host
 end
 
 return M
