@@ -524,6 +524,14 @@ function M:update()
     return
   end
 
+  -- `hide()` is called when the buffer has no visible windows, but nothing resets
+  -- `hidden` once it becomes visible again. Do that here, otherwise the extmarks
+  -- keep having their placeholders stripped and the image never comes back.
+  if self.hidden and #self:wins() > 0 then
+    self.hidden = false
+    self._state = nil
+  end
+
   if self.opts.on_update_pre then
     self.opts.on_update_pre(self)
   end
