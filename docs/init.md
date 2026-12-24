@@ -121,10 +121,10 @@ Snacks.init.config.example(snack, name, opts)
 ### `Snacks.init.config.get()`
 
 ```lua
----@generic T: table
+---@generic T
 ---@param snack string
 ---@param defaults T
----@param ... T[]
+---@param ... T?
 ---@return T
 Snacks.init.config.get(snack, defaults, ...)
 ```
