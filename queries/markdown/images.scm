@@ -15,3 +15,11 @@
   (#set! injection.language "mermaid")
   (#set! image.ext "chart.mmd")
 ) @image
+
+(fenced_code_block
+  (info_string (language) @lang)
+  (#eq? @lang "plantuml")
+  (code_fence_content) @image.content
+  (#set! injection.language "plantuml")
+  (#set! image.ext "chart.puml")
+) @image
