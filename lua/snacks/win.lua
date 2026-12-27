@@ -729,6 +729,14 @@ function M:open_win()
     enter = false
   end
   local opts = self:win_opts()
+  -- Guard: if relative is "win" and the parent window is invalid,
+  -- fall back to "editor" relative to prevent "Invalid window id" errors.
+  -- This is a workaround for a race in snacks.nvim layout where
+  -- self.root.win can be stale after a window is closed mid-update.
+  if opts.relative == "win" and opts.win and not vim.api.nvim_win_is_valid(opts.win) then
+    opts.relative = "editor"
+    opts.win = nil
+  end
   if position == "float" then
     self.win = vim.api.nvim_open_win(self.buf, enter, opts)
   elseif position == "current" then
@@ -806,6 +814,14 @@ function M:update()
     Snacks.util.wo(self.win, self.opts.wo)
     if self:is_floating() then
       local opts = self:win_opts()
+      -- Guard: like set_title, skip the reconfig while the relative parent
+      -- window is dead; the next full update (show/open_win) re-anchors it.
+      -- Same stale-parent class as the open_win guard above, hit via
+      -- nvim_win_set_config (e.g. picker preview refresh after toggle).
+      if opts.relative == "win" and opts.win
+        and not vim.api.nvim_win_is_valid(opts.win) then
+        return
+      end
       opts.noautocmd = nil
       vim.api.nvim_win_set_config(self.win, opts)
     end
