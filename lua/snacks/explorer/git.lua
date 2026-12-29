@@ -122,6 +122,13 @@ function M._update(cwd, results)
     n.ignored = nil
   end, { all = true })
 
+  local prefix = cwd:sub(-1) == "/" and cwd or cwd .. "/"
+  for root, state in pairs(M.state) do
+    if vim.startswith(root, prefix) then
+      state.last = 0
+    end
+  end
+
   ---@param path string
   ---@param status string
   local function add_git_status(path, status)
