@@ -24,6 +24,13 @@ local environments = {
     placeholders = false,
   },
   {
+    name = "rio",
+    terminal = "rio",
+    env = { TERM_PROGRAM = "rio" },
+    supported = true,
+    placeholders = true,
+  },
+  {
     name = "tmux",
     env = { TERM = "tmux", TMUX = true },
     setup = function()
