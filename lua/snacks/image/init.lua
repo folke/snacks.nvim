@@ -309,8 +309,8 @@ function M.health()
     return detected
   end, 10)
   Snacks.health.have_tool({ "kitty", "wezterm", "ghostty" })
-  local is_win = jit.os:find("Windows")
-  if not Snacks.health.have_tool({ "magick", not is_win and "convert" or nil }) then
+  local use_convert = not Snacks.util.is_win and vim.fn.executable("magick") == 0
+  if not Snacks.health.have_tool({ "magick", use_convert and "convert" or nil }) then
     Snacks.health.error("`magick` is required to convert images. Only PNG files will be displayed.")
   end
   local env = M.terminal.env()
@@ -362,7 +362,8 @@ function M.health()
     Snacks.health.warn("`tectonic` or `pdflatex` is required to render LaTeX math expressions")
   end
 
-  if Snacks.health.have_tool("mmdc") then
+  if vim.fn.executable("mmdc") == 1 then
+    Snacks.health.have_tool("mmdc")
     Snacks.health.ok("Mermaid diagrams are supported")
   else
     Snacks.health.warn("`mmdc` is required to render Mermaid diagrams")
