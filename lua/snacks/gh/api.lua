@@ -453,9 +453,13 @@ function M.comments(item, cb)
               nodes {
                 id
                 diffSide
+                isResolved
+                viewerCanResolve
+                viewerCanUnresolve
                 comments(first: 50) {
                   nodes {
                     id
+                    databaseId
                   }
                 }
               }
