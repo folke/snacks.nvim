@@ -111,8 +111,8 @@ In case of issues, make sure to run `:checkhealth snacks`.
     ---@param lang string tree-sitter language
     ---@param type snacks.image.Type image type
     conceal = function(lang, type)
-      -- only conceal math expressions
-      return type == "math"
+      -- conceal math expressions and Mermaid diagrams
+      return type == "math" or lang == "mermaid"
     end,
   },
   img_dirs = { "img", "images", "assets", "static", "public", "media", "attachments" },

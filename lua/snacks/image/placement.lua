@@ -209,14 +209,35 @@ function M:is_concealed(row, col)
       return true
     end
   end
+  if vim.fn.has("nvim-0.11") == 1 then
+    local marks = vim.api.nvim_buf_get_extmarks(self.buf, -1, { row, 0 }, { row, -1 }, {
+      overlap = true,
+      details = true,
+      hl_name = false,
+    })
+    for _, mark in ipairs(marks) do
+      local details = mark[4]
+      if details.conceal_lines and not details.invalid and details.ns_id ~= ns then
+        return true
+      end
+    end
+  end
   return false
 end
 
 ---@param row number
 function M:find_line(row)
   local line_count = vim.api.nvim_buf_line_count(self.buf)
-  while row < line_count and self:is_concealed(row, 0) do
-    row = row + 1
+  for next_row = row, line_count - 1 do
+    if not self:is_concealed(next_row, 0) then
+      return next_row
+    end
+  end
+  -- A concealed closing fence can be the last line of the buffer.
+  for prev_row = row - 1, 0, -1 do
+    if not self:is_concealed(prev_row, 0) then
+      return prev_row
+    end
   end
   return row
 end
@@ -337,7 +358,7 @@ function M:render_grid(loc)
       extmarks[#extmarks + 1] = {
         row = row,
         col = 0,
-        virt_lines_above = row ~= range[3] - 1,
+        virt_lines_above = row > range[3] - 1,
         ---@param l string
         virt_lines = vim.tbl_map(function(l)
           return { { padding }, { l, hl } }
