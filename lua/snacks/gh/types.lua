@@ -27,6 +27,7 @@
 ---@class snacks.gh.api.Api
 ---@field endpoint string
 ---@field cache? string cache the response, e.g. "3600s", "1h"
+---@field hostname? string GitHub hostname to target
 ---@field fields? table<string, string|number|boolean> raw fields (--raw-field)
 ---@field params? table<string, string|number|boolean> typed fields (--field)
 ---@field header? table<string, string|number|boolean>

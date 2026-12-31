@@ -31,7 +31,7 @@ local config = {
     options = { "app", "assignee", "author", "jq", "label", "repo", "search", "state" },
   },
   api = {
-    options = { "cache", "jq", "method", "paginate", "silent", "slurp" },
+    options = { "cache", "hostname", "jq", "method", "paginate", "silent", "slurp" },
   },
   issue = {
     list = { "stateReason" },
@@ -277,11 +277,13 @@ function M.graphql(cb, opts)
 end
 M.graphql_sync = wrap_sync(M.graphql)
 
+---@param hostname? string
 ---@async
-function M.user()
+function M.user(hostname)
   ---@type snacks.gh.User
   return M.request_sync({
     endpoint = "/user",
+    hostname = hostname,
   })
 end
 
@@ -430,14 +432,15 @@ end
 ---@param cb fun(data?: {comments: snacks.gh.Comment[], reviews: snacks.gh.Review[]})
 ---@param item snacks.gh.api.View
 function M.comments(item, cb)
-  local owner, name = item.repo:match("^(.-)/(.-)$")
+  local repo, hostname = Item.split_repo(item.repo)
+  local owner, name = repo:match("^([^/]+)/([^/]+)$")
   return M.graphql(function(_, data)
     if not data then
       return cb()
     end
     cb(data.repository.pullRequest)
   end, {
-    -- comment
+    hostname = hostname,
     params = {
       owner = owner,
       name = name,
@@ -553,14 +556,14 @@ function M.current_pr()
   if not author or not main then
     return
   end
-  local repo = M.cmd_sync({
-    args = { "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner" },
+  local url = M.cmd_sync({
+    args = { "repo", "view", "--json", "url", "--jq", ".url" },
     notify = false,
   })
+  local repo = url and Item.get_repo(vim.trim(url))
   if not repo then
     return
   end
-  repo = vim.trim(repo)
 
   M.list("pr", function(items)
     pr_cache[key] = items and items[1] or nil

@@ -148,6 +148,9 @@ function M.attach(buf, item)
     local name = vim.api.nvim_buf_get_name(buf)
     local repo, type, number = name:match("^gh://([^/]+/[^/]+)/([^/]+)/(%d+)$")
     if not repo then
+      repo, type, number = name:match("^gh://([^/]+/[^/]+/[^/]+)/([^/]+)/(%d+)$")
+    end
+    if not repo then
       Snacks.notify.error("Invalid gh:// buffer: " .. name)
       return
     end

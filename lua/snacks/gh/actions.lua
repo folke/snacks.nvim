@@ -720,7 +720,10 @@ function M.run(item, action, ctx)
   local args = action.cmd and { item.type, action.cmd, tostring(item.number) } or {}
   vim.list_extend(args, action.args or {})
   if action.api then
-    action.api.endpoint = M.tpl(action.api.endpoint, item, action)
+    local repo, hostname = require("snacks.gh.item").split_repo(item.repo)
+    action = vim.deepcopy(action)
+    action.api.endpoint = M.tpl(action.api.endpoint, { repo = repo }, item, action)
+    action.api.hostname = action.api.hostname or hostname
   end
   ---@type snacks.gh.cli.Action.ctx
   local cli_ctx = {

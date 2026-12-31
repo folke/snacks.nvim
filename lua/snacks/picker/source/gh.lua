@@ -1,5 +1,6 @@
 local Actions = require("snacks.gh.actions")
 local Api = require("snacks.gh.api")
+local Item = require("snacks.gh.item")
 
 local M = {}
 
@@ -147,10 +148,6 @@ function M.diff(opts, ctx)
     return {}
   end
   local cwd = ctx:git_root()
-  local args = { "pr", "diff", tostring(opts.pr) }
-  if opts.repo then
-    vim.list_extend(args, { "--repo", opts.repo })
-  end
 
   opts.previewers.diff.style = "fancy" -- only fancy style support inline review comments
 
@@ -159,6 +156,10 @@ function M.diff(opts, ctx)
   ---@async
   return function(cb)
     local item = Api.get({ type = "pr", repo = opts.repo, number = opts.pr })
+    if not item then
+      return
+    end
+    local args = { "pr", "diff", tostring(opts.pr), "--repo", item.repo }
 
     -- fetch on the main thread since rendering uses non-fast APIs
     local annotations = ctx.async:schedule(function()
@@ -196,11 +197,13 @@ function M.reactions(opts, ctx)
   ---@async
   return function(cb)
     local items = {} ---@type table<string, snacks.picker.finder.Item>
-    local user = Api.user()
+    local repo, hostname = Item.split_repo(opts.repo)
+    local user = Api.user(hostname)
 
     ---@type {user:snacks.gh.User, content:string}[]
     local reactions = Api.request_sync({
-      endpoint = ("/repos/%s/issues/%s/reactions"):format(opts.repo, opts.number),
+      endpoint = ("/repos/%s/issues/%s/reactions"):format(repo, opts.number),
+      hostname = hostname,
     })
 
     for _, r in ipairs(reactions) do
