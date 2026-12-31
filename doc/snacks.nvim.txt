@@ -50,8 +50,8 @@ FEATURES                                    *snacks.nvim-snacks.nvim-features*
                    (e.g. GitHub, GitLab, Bitbucket)
 
   image            Image viewer using Kitty Graphics
-                   Protocol, supported by kitty, wezterm
-                   and ghostty
+                   Protocol, supported by kitty, wezterm,
+                   ghostty and rio
 
   indent           Indent guides and scopes
 
