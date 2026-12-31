@@ -162,7 +162,7 @@ function R:request(buf, method, params, cb)
     self:track_cancel() -- setup autocmd here, since this must be called in the main loop
 
     ---@diagnostic disable-next-line: param-type-mismatch
-    local clients = type(buf) == "number" and M.get_clients(buf, method) or { wrap(buf) }
+    local clients = type(buf) == "number" and M.get_clients(buf, method) or { Snacks.util.lsp.wrap(buf) }
 
     self.pending = self.pending + #clients
     for _, client in ipairs(clients) do
