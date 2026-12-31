@@ -118,9 +118,11 @@ function M.run(opts)
   end
 
   -- Clear diagnostics and extmarks
+  local print_marks = {} ---@type table<number, { id?: integer, pending?: boolean, lines: string[][][] }>
   local function reset()
     vim.diagnostic.reset(ns, buf)
     vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+    print_marks = {}
   end
   reset()
   vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
@@ -169,9 +171,24 @@ function M.run(opts)
     end
 
     local line = (get_line() or 1) - 1
+    local mark = print_marks[line]
+    if not mark then
+      mark = { lines = {} }
+      print_marks[line] = mark
+    end
+    vim.list_extend(mark.lines, virt_lines)
+    if mark.pending then
+      return
+    end
+    mark.pending = true
     vim.schedule(function()
-      vim.api.nvim_buf_set_extmark(buf, ns, line, 0, {
-        virt_lines = virt_lines,
+      if print_marks[line] ~= mark or not vim.api.nvim_buf_is_valid(buf) then
+        return
+      end
+      mark.pending = false
+      mark.id = vim.api.nvim_buf_set_extmark(buf, ns, line, 0, {
+        id = mark.id,
+        virt_lines = mark.lines,
       })
     end)
   end
