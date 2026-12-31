@@ -770,6 +770,9 @@ end
 
 ---@private
 function M.health()
+  if not Snacks.config.notifier.enabled then
+    return
+  end
   health_msg = false
   vim.notify("", nil, { checkhealth = true })
   vim.wait(500, function()
@@ -778,7 +781,7 @@ function M.health()
   if health_msg then
     Snacks.health.ok("is ready")
   else
-    Snacks.health.error("is not ready")
+    Snacks.health.warn("is not ready")
   end
 end
 
