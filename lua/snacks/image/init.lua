@@ -126,6 +126,10 @@ local defaults = {
       local theme = vim.o.background == "light" and "neutral" or "dark"
       return { "-i", "{src}", "-o", "{file}", "-b", "transparent", "-t", theme, "-s", "{scale}" }
     end,
+    ---@type snacks.image.args
+    plantuml = function()
+      return { "-tpng", "-charset", "UTF-8", "-o", "{dirname}", "{src}" }
+    end,
     ---@type table<string,snacks.image.args>
     magick = {
       default = { "{src}[0]", "-scale", "1920x1080>" }, -- default for raster images
@@ -366,6 +370,12 @@ function M.health()
     Snacks.health.ok("Mermaid diagrams are supported")
   else
     Snacks.health.warn("`mmdc` is required to render Mermaid diagrams")
+  end
+
+  if Snacks.health.have_tool("plantuml") then
+    Snacks.health.ok("PlantUML diagrams are supported")
+  else
+    Snacks.health.warn("`plantuml` is required to render PlantUML diagrams")
   end
 
   if env.supported then

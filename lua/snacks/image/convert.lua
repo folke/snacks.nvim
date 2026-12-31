@@ -126,6 +126,15 @@ local commands = {
       return convert:tmpfile(vim.o.background .. ".png")
     end,
   },
+  puml = {
+    cmd = {
+      cmd = "plantuml",
+      args = Snacks.image.config.convert.plantuml,
+    },
+    file = function(convert, ctx)
+      return (ctx.src:gsub("%.[^%.]+$", "") .. ".png")
+    end,
+  },
   identify = {
     pipe = false,
     file = function(convert, ctx)
