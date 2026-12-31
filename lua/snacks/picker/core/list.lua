@@ -68,7 +68,17 @@ function M.new(picker)
   self.selected_map = {}
   self.matcher = require("snacks.picker.core.matcher").new(picker.opts.matcher)
   self.matcher_regex = require("snacks.picker.core.matcher").new({ regex = true })
-  local win_opts = Snacks.win.resolve(picker.opts.win.list, {
+  local defaults = {
+    wo = {
+      foldenable = false,
+      foldmethod = "manual",
+      cursorline = false,
+      winhighlight = Snacks.picker.highlight.winhl("SnacksPickerList", { CursorLine = "Visual" }),
+      linebreak = true,
+      breakindent = true,
+    },
+  }
+  local win_opts = Snacks.win.resolve(defaults, picker.opts.win.list, {
     show = false,
     enter = false,
     on_win = function()
@@ -79,14 +89,6 @@ function M.new(picker)
     end,
     minimal = true,
     bo = { modifiable = false, filetype = "snacks_picker_list" },
-    wo = {
-      foldenable = false,
-      foldmethod = "manual",
-      cursorline = false,
-      winhighlight = Snacks.picker.highlight.winhl("SnacksPickerList", { CursorLine = "Visual" }),
-      linebreak = true,
-      breakindent = true,
-    },
   })
   self.visible = {}
   self.win = Snacks.win(win_opts)
