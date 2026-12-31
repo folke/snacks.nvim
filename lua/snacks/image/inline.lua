@@ -2,12 +2,37 @@
 ---@field buf number
 ---@field imgs table<number, snacks.image.Placement>
 ---@field idx table<number, snacks.image.Placement>
+---@field rescan fun() debounced update
 local M = {}
 M.__index = M
+
+local bufs = {} ---@type table<number, snacks.image.inline>
+
+--- Rows below the first row of each shown tall inline image (see `doc.inline_rows`).
+--- `row` and `col` are 0-indexed; each line is a list of `{ text, hl }` chunks.
+---@param buf number
+---@return {row:number, col:number, lines:string[][][]}[]
+function M.rows(buf)
+  local ret = {}
+  for _, img in pairs(bufs[buf] and bufs[buf].imgs or {}) do
+    ret[#ret + 1] = img:tail()
+  end
+  return ret
+end
+
+--- Look for the images of a buffer again and re-size them, e.g. after another plugin
+--- changed what the window shows or the answer of `doc.inline_rows`.
+---@param buf number
+function M.refresh(buf)
+  if bufs[buf] then
+    bufs[buf].rescan()
+  end
+end
 
 function M.new(buf)
   local self = setmetatable({}, M)
   self.buf = buf
+  bufs[buf] = self
   self.imgs = {}
   self.idx = {}
   local group = vim.api.nvim_create_augroup("snacks.image.inline." .. buf, { clear = true })
@@ -15,29 +40,46 @@ function M.new(buf)
   local update = Snacks.util.debounce(function()
     self:update()
   end, { ms = 100 })
+  self.rescan = update
 
   vim.api.nvim_create_autocmd({ "BufWritePost", "WinScrolled", "BufWinEnter" }, {
     group = group,
     buffer = buf,
     callback = vim.schedule_wrap(update),
   })
+  -- images change how many lines the window shows
+  vim.api.nvim_create_autocmd("User", {
+    group = group,
+    pattern = "SnacksImageInline",
+    callback = function(ev)
+      if ev.data.buf == buf then
+        update()
+      end
+    end,
+  })
   vim.api.nvim_create_autocmd({ "ModeChanged", "CursorMoved" }, {
     group = group,
     buffer = buf,
-    callback = function(ev)
-      if ev.buf == self.buf and ev.buf == vim.api.nvim_get_current_buf() then
-        self:conceal()
-      end
+    callback = function()
+      self:conceal()
     end,
   })
   vim.api.nvim_buf_attach(buf, false, {
     on_lines = update,
+    on_detach = function()
+      if bufs[buf] == self then
+        bufs[buf] = nil
+      end
+    end,
   })
   vim.schedule(update)
   return self
 end
 
 function M:conceal()
+  if self.buf ~= vim.api.nvim_get_current_buf() then
+    return
+  end
   local mode = vim.fn.mode():sub(1, 1):lower() ---@type string
   for _, img in pairs(self.imgs) do
     img:show()
@@ -59,7 +101,8 @@ function M:visible()
   local ret = {} ---@type table<number, snacks.image.Placement>
   for _, win in ipairs(vim.fn.win_findbuf(self.buf)) do
     local info = vim.fn.getwininfo(win)[1]
-    for k, v in pairs(self:get(math.max(info.topline - 1, 1), info.botline)) do
+    local last = math.min(info.botline + 1, vim.api.nvim_buf_line_count(self.buf))
+    for k, v in pairs(self:get(math.max(info.topline - 1, 1), last)) do
       ret[k] = v
     end
   end
@@ -70,7 +113,7 @@ end
 ---@param to number 1-indexed inclusive
 function M:get(from, to)
   local ret = {} ---@type table<number, snacks.image.Placement>
-  local marks = vim.api.nvim_buf_get_extmarks(self.buf, Snacks.image.placement.ns, { from - 1, 0 }, { to, -1 }, {
+  local marks = vim.api.nvim_buf_get_extmarks(self.buf, Snacks.image.placement.ns, { from - 1, 0 }, { to - 1, -1 }, {
     overlap = true,
     hl_name = false,
   })
@@ -98,7 +141,7 @@ function M:update()
     for _, i in ipairs(imgs) do
       local img ---@type snacks.image.Placement?
       for v, o in pairs(visible) do
-        if o.img.src == i.src then
+        if o.main.src == i.src then
           img = o
           visible[v] = nil
           break
@@ -112,6 +155,7 @@ function M:update()
           Snacks.config.merge({}, Snacks.image.config.doc, {
             pos = i.pos,
             range = i.range,
+            flat = i.flat_src,
             inline = true,
             conceal = vim.b[self.buf].snacks_image_conceal or conceal(i.lang, i.type),
             type = i.type,
@@ -120,6 +164,7 @@ function M:update()
               for _, eid in ipairs(p.eids) do
                 self.idx[eid] = p
               end
+              self:conceal()
             end,
           })
         )
@@ -131,6 +176,7 @@ function M:update()
         stats.update = stats.update + 1
         img.opts.pos = i.pos
         img.opts.range = i.range
+        img.opts.flat = i.flat_src
         img:update()
       end
     end

@@ -24,6 +24,8 @@ local M = {}
 ---@field src? string
 ---@field content? string
 ---@field content_id? string
+---@field flat? string content of a variant to show where the image gets one row only; set by a transform
+---@field flat_src? string
 ---@field ext? string
 ---@field range? Range4
 ---@field lang string
@@ -224,7 +226,23 @@ function M.find_visible(buf, cb)
       if count == 0 and cb then
         cb(vim.tbl_values(ret))
       end
-    end, { from = math.max(info.topline - 1, 1), to = info.botline })
+    end, { from = math.max(info.topline - 1, 1), to = info.botline + 1 }) -- with the line cut off at the bottom
+  end
+end
+
+--- Neovim can count an injected language as fully parsed while one of its regions has no
+--- tree (a parse interrupted by another parse). Have such a language parsed again.
+---@param parser vim.treesitter.LanguageTree
+local function reparse_incomplete(parser)
+  for _, child in pairs(parser:children()) do
+    local trees = child:trees()
+    for i in pairs(child:included_regions()) do
+      if not trees[i] and child:is_valid(true) then
+        child:invalidate()
+        break
+      end
+    end
+    reparse_incomplete(child)
   end
 end
 
@@ -238,6 +256,7 @@ function M.find(buf, cb, opts)
   end
   opts = opts or {}
   local from, to = opts.from, opts.to
+  reparse_incomplete(parser)
   Snacks.util.parse(parser, from and to and { from, to } or true, function()
     local ret = {} ---@type snacks.image.match[]
     parser:for_each_tree(function(tstree, tree)
@@ -321,19 +340,24 @@ function M._img(ctx)
   if img.src then
     img.src = M.resolve(ctx.buf, img.src)
   end
-  if img.content and not img.src then
+  ---@param content string
+  ---@param id? string
+  local function content_src(content, id)
     local root = Snacks.image.config.cache
     vim.fn.mkdir(root, "p")
-    img.src = root
-      .. "/"
-      .. (img.content_id or vim.fn.sha256(img.content):sub(1, 8))
-      .. "-content."
-      .. (img.ext or "png")
-    if vim.fn.filereadable(img.src) == 0 then
-      local fd = assert(io.open(img.src, "w"), "failed to open " .. img.src)
-      fd:write(img.content)
+    local src = root .. "/" .. (id or vim.fn.sha256(content):sub(1, 8)) .. "-content." .. (img.ext or "png")
+    if vim.fn.filereadable(src) == 0 then
+      local fd = assert(io.open(src, "w"), "failed to open " .. src)
+      fd:write(content)
       fd:close()
     end
+    return src
+  end
+  if img.content and not img.src then
+    img.src = content_src(img.content, img.content_id)
+  end
+  if img.flat then
+    img.flat_src = content_src(img.flat)
   end
   return img
 end

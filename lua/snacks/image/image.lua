@@ -191,7 +191,7 @@ function M:place(placement)
   if self.sent then
     use(self)
   elseif self:ready() then
-    self:send()
+    self:on_ready() -- not send(): that skips the image's size info
   end
 end
 

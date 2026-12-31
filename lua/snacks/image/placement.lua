@@ -1,5 +1,7 @@
 ---@class snacks.image.Placement
----@field img snacks.Image
+---@field img snacks.Image the image shown: `main`, or its one-row variant `opts.flat`
+---@field main snacks.Image
+---@field _flat? snacks.Image the one-row variant, created when first needed
 ---@field id number image placement id
 ---@field ns number
 ---@field buf number
@@ -12,6 +14,7 @@
 ---@field _state? snacks.image.State
 ---@field eids number[]
 ---@field _extmarks? snacks.image.Extmark[]
+---@field _tail? string[] placeholder rows below the first row of a tall inline image
 local M = {}
 M.__index = M
 
@@ -23,6 +26,7 @@ local ns = vim.api.nvim_create_namespace("snacks.image")
 M.ns = ns
 local PLACEHOLDER = vim.fn.nr2char(0x10EEEE)
 local placements = {} ---@type table<number, table<number, snacks.image.Placement>>
+local notified = {} ---@type table<number, true>
 -- stylua: ignore
 local diacritics = vim.split( "0305,030D,030E,0310,0312,033D,033E,033F,0346,034A,034B,034C,0350,0351,0352,0357,035B,0363,0364,0365,0366,0367,0368,0369,036A,036B,036C,036D,036E,036F,0483,0484,0485,0486,0487,0592,0593,0594,0595,0597,0598,0599,059C,059D,059E,059F,05A0,05A1,05A8,05A9,05AB,05AC,05AF,05C4,0610,0611,0612,0613,0614,0615,0616,0617,0657,0658,0659,065A,065B,065D,065E,06D6,06D7,06D8,06D9,06DA,06DB,06DC,06DF,06E0,06E1,06E2,06E4,06E7,06E8,06EB,06EC,0730,0732,0733,0735,0736,073A,073D,073F,0740,0741,0743,0745,0747,0749,074A,07EB,07EC,07ED,07EE,07EF,07F0,07F1,07F3,0816,0817,0818,0819,081B,081C,081D,081E,081F,0820,0821,0822,0823,0825,0826,0827,0829,082A,082B,082C,082D,0951,0953,0954,0F82,0F83,0F86,0F87,135D,135E,135F,17DD,193A,1A17,1A75,1A76,1A77,1A78,1A79,1A7A,1A7B,1A7C,1B6B,1B6D,1B6E,1B6F,1B70,1B71,1B72,1B73,1CD0,1CD1,1CD2,1CDA,1CDB,1CE0,1DC0,1DC1,1DC3,1DC4,1DC5,1DC6,1DC7,1DC8,1DC9,1DCB,1DCC,1DD1,1DD2,1DD3,1DD4,1DD5,1DD6,1DD7,1DD8,1DD9,1DDA,1DDB,1DDC,1DDD,1DDE,1DDF,1DE0,1DE1,1DE2,1DE3,1DE4,1DE5,1DE6,1DFE,20D0,20D1,20D4,20D5,20D6,20D7,20DB,20DC,20E1,20E7,20E9,20F0,2CEF,2CF0,2CF1,2DE0,2DE1,2DE2,2DE3,2DE4,2DE5,2DE6,2DE7,2DE8,2DE9,2DEA,2DEB,2DEC,2DED,2DEE,2DEF,2DF0,2DF1,2DF2,2DF3,2DF4,2DF5,2DF6,2DF7,2DF8,2DF9,2DFA,2DFB,2DFC,2DFD,2DFE,2DFF,A66F,A67C,A67D,A6F0,A6F1,A8E0,A8E1,A8E2,A8E3,A8E4,A8E5,A8E6,A8E7,A8E8,A8E9,A8EA,A8EB,A8EC,A8ED,A8EE,A8EF,A8F0,A8F1,AAB0,AAB2,AAB3,AAB7,AAB8,AABE,AABF,AAC1,FE20,FE21,FE22,FE23,FE24,FE25,FE26,10A0F,10A38,1D185,1D186,1D187,1D188,1D189,1D1AA,1D1AB,1D1AC,1D1AD,1D242,1D243,1D244", ",")
 ---@type table<number, string>
@@ -54,7 +58,8 @@ function M.new(buf, src, opts)
   Snacks.image.setup() -- always setup so that images/videos can be opened
   local self = setmetatable({}, M)
 
-  self.img = Snacks.image.image.new(src)
+  self.main = Snacks.image.image.new(src)
+  self.img = self.main
   self.img:place(self)
   self.opts = opts or {}
   self.opts.pos = self.opts.pos or { 1, 0 }
@@ -193,11 +198,159 @@ end
 
 function M:del()
   self.img:del(self.id)
+  self.main:del(self.id)
   if vim.api.nvim_buf_is_valid(self.buf) then
     for _, eid in ipairs(self.eids) do
       vim.api.nvim_buf_del_extmark(self.buf, ns, eid)
     end
   end
+  self:changed()
+end
+
+--- Fires `User SnacksImageInline` once per tick after inline placements of a buffer changed.
+function M:changed()
+  local buf = self.buf
+  if not self.opts.inline or notified[buf] then
+    return
+  end
+  notified[buf] = true
+  vim.schedule(function()
+    notified[buf] = nil
+    if vim.api.nvim_buf_is_valid(buf) then
+      vim.api.nvim_exec_autocmds("User", { pattern = "SnacksImageInline", modeline = false, data = { buf = buf } })
+    end
+  end)
+end
+
+--- Whether the image has other text before it or after it on its lines.
+function M:in_text()
+  local pos = self.opts.pos
+  local range = self.opts.range or { pos[1], pos[2], pos[1], pos[2] }
+  local lines = vim.api.nvim_buf_get_lines(self.buf, range[1] - 1, range[3], false)
+  if #lines == 0 then
+    return false
+  end
+  local has_before = lines[1]:sub(1, range[2]):find("%S") ~= nil
+  local has_after = lines[#lines]:sub(range[4] + 1):find("%S") ~= nil
+  return has_before or has_after
+end
+
+--- Whether this is math in a line of text in a buffer where another plugin draws rows below the first.
+function M:rows_drawn()
+  local rows = self.opts.type == "math" and self:in_text() and Snacks.image.config.doc.inline_rows
+  if type(rows) == "function" then
+    return rows(self.buf)
+  end
+  return rows or false
+end
+
+--- Cells the image takes up on screen now: its own, or those of its text while that shows.
+function M:shown_width()
+  if self._state and not self.hidden then
+    return self._state.loc.width
+  end
+  local range = self.opts.range
+  local text = vim.api.nvim_buf_get_text(self.buf, range[1] - 1, range[2], range[3] - 1, range[4], {})
+  return vim.api.nvim_strwidth(text[1])
+end
+
+--- Whether the image's line is hidden by `conceal_lines`: another plugin draws it again.
+function M:line_hidden()
+  local row = self.opts.pos[1] - 1
+  local marks = vim.api.nvim_buf_get_extmarks(self.buf, -1, { row, 0 }, { row, -1 }, {
+    details = true,
+    overlap = true,
+  })
+  for _, mark in ipairs(marks) do
+    if mark[4].conceal_lines then
+      return true
+    end
+  end
+  return false
+end
+
+--- Whether rows can sit directly below the image's line: in every window the line
+--- takes one screen row with all its math at full height, or it is hidden.
+function M:fits()
+  if self:line_hidden() then
+    return true
+  end
+  local row = self.opts.pos[1]
+  local grow = 0
+  for _, p in pairs(placements[self.buf]) do
+    if p.opts.pos[1] == row and p.main:ready() and p:rows_drawn() then
+      grow = grow + Snacks.image.util.rows(p.main.file, p.main.info).width - p:shown_width()
+    end
+  end
+  for _, win in ipairs(self:wins()) do
+    local first = vim.fn.screenpos(win, row, 1)
+    local last = vim.fn.screenpos(win, row, vim.fn.col({ row, "$" }, win))
+    local info = vim.fn.getwininfo(win)[1]
+    if first.row > 0 and (last.row ~= first.row or last.col - 1 + grow > info.wincol + info.width - 1) then
+      return false
+    end
+  end
+  return true
+end
+
+--- Cells to leave empty before a `width` wide image, so that the edge of a window
+--- that wraps its line does not cut the image in two.
+---@param width number
+function M:pad(width)
+  local pad = 0
+  local pos = self.opts.pos
+  for _, win in ipairs(self:line_hidden() and {} or self:wins()) do
+    -- the image starts in the cell after the character before it
+    local before = vim.fn.screenpos(win, pos[1], math.max(pos[2], 1))
+    local info = vim.fn.getwininfo(win)[1]
+    local text = info.width - info.textoff
+    local col = pos[2] > 0 and before.endcol - info.wincol - info.textoff + 1 or 0
+    if vim.wo[win].wrap and before.row > 0 and width <= text and col < text and col + width > text then
+      pad = text - col
+    end
+  end
+  return pad
+end
+
+--- Show the one-row variant of the image (`opts.flat`) where rows below cannot be drawn,
+--- the image itself elsewhere. A variant still being converted takes over once it is ready.
+function M:pick()
+  local flat = self.opts.flat and self:rows_drawn() and not self:fits()
+  if flat and not (self._flat and self._flat.src == self.opts.flat) then
+    self._flat = Snacks.image.image.new(self.opts.flat)
+  end
+  local img = flat and self._flat or self.main
+  if img == self.img then
+    return
+  end
+  img:place(self)
+  if img:ready() then
+    self.img:del(self.id)
+    self.img = img
+  end
+end
+
+--- Whether the image keeps its natural number of rows.
+function M:tall()
+  return self:rows_drawn() and self:fits()
+end
+
+--- Rows below the first of a shown tall inline image, at its current buffer position.
+---@return {row:number, col:number, lines:string[][][]}?
+function M:tail()
+  if self.hidden or not self._tail then
+    return
+  end
+  local mark = vim.api.nvim_buf_get_extmark_by_id(self.buf, ns, self.eids[1], { details = true })
+  if not mark[1] or mark[3].invalid then
+    return
+  end
+  local hl = "SnacksImage" .. self.id
+  ---@param line string
+  local lines = vim.tbl_map(function(line)
+    return { { line, hl } }
+  end, self._tail)
+  return { row = mark[1], col = mark[2], lines = lines }
 end
 
 ---@param row number
@@ -294,8 +447,19 @@ function M:render_grid(loc)
     end
   end
 
-  if height == 1 and #lines == 1 then
+  local in_text = self:rows_drawn()
+  self._tail = nil
+  if height > 1 and self:tall() then
+    self._tail = vim.list_slice(img, 2)
+    height = 1
+  end
+
+  if height == 1 and (#lines == 1 or in_text) then
     -- render inline
+    local virt_text = { { img[1], hl } }
+    if loc.pad > 0 then
+      table.insert(virt_text, 1, { (" "):rep(loc.pad) })
+    end
     self:_render({
       {
         row = range[1] - 1,
@@ -305,7 +469,7 @@ function M:render_grid(loc)
         conceal = conceal,
         invalidate = vim.fn.has("nvim-0.10") == 1 and true or nil,
         virt_text_pos = "inline",
-        virt_text = { { img[1], hl } },
+        virt_text = virt_text,
         virt_text_hide = true,
       },
     })
@@ -414,6 +578,7 @@ function M:_render(extmarks)
     vim.api.nvim_buf_del_extmark(self.buf, ns, eid)
   end
   self.eids = eids
+  self:changed()
 end
 
 function M:hide()
@@ -496,33 +661,32 @@ function M:state()
 
   local pos = self.opts.pos or { 1, 0 }
 
-  local function is_inline()
-    local range = self.opts.range or { pos[1], pos[2], pos[1], pos[2] }
-    if range[1] == range[3] then
-      local line = vim.api.nvim_buf_get_lines(self.buf, range[1] - 1, range[1], false)[1] or ""
-      local has_before = line:sub(1, range[2]):find("%S") ~= nil
-      local has_after = line:sub(range[4] + 1):find("%S") ~= nil
-      return has_before or has_after
-    end
-  end
-
-  -- scale down to fit inline
-  if size.height <= 2 and is_inline() then
+  local range = self.opts.range
+  local one_line = not range or range[1] == range[3]
+  local pad = 0
+  if self:rows_drawn() then
+    size = Snacks.image.util.rows(self.img.file, self.img.info, not self:fits())
+    pad = self:pad(size.width)
+  elseif size.height <= 2 and one_line and self:in_text() then
+    -- scale down to fit inline
     size.width = math.ceil(size.width / size.height) + 2
     size.height = 1
   end
 
   ---@class snacks.image.State
+  ---@field img number id of the image shown
   ---@field hidden boolean
   ---@field loc snacks.image.Loc
   ---@field wins number[]
   return {
+    img = self.img.id,
     hidden = self.hidden or false,
     loc = {
       pos[1],
       pos[2],
       width = size.width,
       height = size.height,
+      pad = pad,
     },
     wins = wins,
   }
@@ -544,6 +708,7 @@ function M:update()
     self:del()
     return
   end
+  self:pick()
 
   if self.opts.on_update_pre then
     self.opts.on_update_pre(self)

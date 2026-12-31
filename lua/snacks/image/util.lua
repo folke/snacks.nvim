@@ -45,19 +45,43 @@ function M.norm(size)
 end
 
 ---@param file string
+---@param info? snacks.image.Info
+---@return snacks.image.Size
+function M.pixels(file, info)
+  if not info then
+    return M.dim(file)
+  end
+  local terminal = Snacks.image.terminal.size()
+  return {
+    height = info.size.height / info.dpi.height * 96 * terminal.scale,
+    width = info.size.width / info.dpi.width * 96 * terminal.scale,
+  }
+end
+
+--- Size of an inline image by its real height in rows (levels): up to two levels keep
+--- their rows, taller images drop one. `flat` asks for one row.
+---@param file string
+---@param info? snacks.image.Info
+---@param flat? boolean
+---@return snacks.image.Size
+function M.rows(file, info, flat)
+  local pixels = M.pixels(file, info)
+  local terminal = Snacks.image.terminal.size()
+  local levels = math.max(1, math.floor(pixels.height / terminal.cell_height + 0.5))
+  local rows = flat and 1 or levels <= 2 and levels or levels - 1
+  local scale = rows * terminal.cell_height / pixels.height
+  return {
+    width = math.max(1, math.ceil(pixels.width * scale / terminal.cell_width)),
+    height = rows,
+  }
+end
+
+---@param file string
 ---@param cells snacks.image.Size size in rows x columns
 ---@param opts? { full?: boolean, info?: snacks.image.Info }
 function M.fit(file, cells, opts)
   opts = opts or {}
-  local img_pixels ---@type snacks.image.Size
-  if opts.info then
-    local terminal = Snacks.image.terminal.size()
-    img_pixels = {}
-    img_pixels.height = opts.info.size.height / opts.info.dpi.height * 96 * terminal.scale
-    img_pixels.width = opts.info.size.width / opts.info.dpi.width * 96 * terminal.scale
-  else
-    img_pixels = M.dim(file)
-  end
+  local img_pixels = M.pixels(file, opts.info)
   local img_cells = M.pixels_to_cells(img_pixels)
 
   local ret = vim.deepcopy(cells)
