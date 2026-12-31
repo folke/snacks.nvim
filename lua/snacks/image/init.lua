@@ -24,7 +24,7 @@ M.meta = {
 
 ---@alias snacks.image.Size {width: number, height: number}
 ---@alias snacks.image.Pos {[1]: number, [2]: number}
----@alias snacks.image.Loc snacks.image.Pos|snacks.image.Size|{zindex?: number}
+---@alias snacks.image.Loc snacks.image.Pos|snacks.image.Size|{zindex?: number, pad?: number}
 ---@alias snacks.image.Type "image"|"math"|"chart"
 
 ---@class snacks.image.Env
@@ -89,6 +89,12 @@ local defaults = {
       -- conceal math expressions and Mermaid diagrams
       return type == "math" or lang == "mermaid"
     end,
+    -- Let inline math keep its natural number of rows. Only the first row is drawn.
+    -- The plugin that owns line layout draws the rest from `Snacks.image.inline.rows(buf)`,
+    -- and redraws on `User SnacksImageInline`. Can be a function of the buffer.
+    -- A line that takes more than one screen row keeps its math in one row.
+    ---@type boolean|fun(buf:number):boolean
+    inline_rows = false,
   },
   img_dirs = { "img", "images", "assets", "static", "public", "media", "attachments" },
   -- window options applied to windows displaying image buffers
@@ -189,6 +195,7 @@ Snacks.util.set_hl({
 ---@field range? Range4
 ---@field conceal? boolean
 ---@field inline? boolean render the image inline in the buffer
+---@field flat? string source of a variant to show where an inline image gets one row only
 ---@field width? number
 ---@field min_width? number
 ---@field max_width? number
