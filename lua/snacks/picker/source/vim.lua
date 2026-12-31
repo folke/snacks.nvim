@@ -1,5 +1,15 @@
 local M = {}
 
+-- Embedded runtime modules report sources like "vim/_core/defaults" (no path, no ".lua")
+---@param source string
+local function lua_file(source)
+  if not source:find("^vim/") then
+    return source
+  end
+  source = vim.env.VIMRUNTIME .. "/lua/" .. source
+  return source:find("%.lua$") and source or source .. ".lua"
+end
+
 ---@class snacks.picker.history.Config: snacks.picker.Config
 ---@field name string
 
@@ -134,7 +144,7 @@ function M.autocmds()
     if au.callback then
       local info = debug.getinfo(au.callback, "S")
       if info.what == "Lua" then
-        item.file = info.source:sub(2)
+        item.file = lua_file(info.source:sub(2))
         item.pos = { info.linedefined, 0 }
         item.preview = "file"
       end
@@ -247,7 +257,7 @@ function M.keymaps(opts)
         item.info = info
         if info.what == "Lua" then
           local source = info.source:sub(2)
-          item.file = source:gsub("^vim/", vim.env.VIMRUNTIME .. "/lua/vim/")
+          item.file = lua_file(source)
           if source:find("^vim/") and info.linedefined == 0 then
             item.search = "/vim\\.keymap\\.set.*['\"]" .. km.lhs
           else
