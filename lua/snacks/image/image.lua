@@ -141,42 +141,31 @@ end
 function M:send()
   assert(not self.sent, "Image already sent")
   self.sent = true
-  -- local image
-  if not terminal.env().remote then
-    terminal.request({
-      t = "f",
-      i = self.id,
-      f = 100,
-      data = Snacks.util.base64(self.file),
-    })
-  else
-    -- remote image
-    local fd = assert(io.open(self.file, "rb"), "Failed to open file: " .. self.file)
-    local data = fd:read("*a")
-    fd:close()
-    data = Snacks.util.base64(data) -- encode the data
-    local offset = 1
-    while offset <= #data do
-      local chunk = data:sub(offset, offset + CHUNK_SIZE - 1)
-      local first = offset == 1
-      offset = offset + CHUNK_SIZE
-      local last = offset > #data
-      if first then
-        terminal.request({
-          t = "d",
-          i = self.id,
-          f = 100,
-          m = last and 0 or 1,
-          data = chunk,
-        })
-      else
-        terminal.request({
-          m = last and 0 or 1,
-          data = chunk,
-        })
-      end
-      uv.sleep(1)
+  local fd = assert(io.open(self.file, "rb"), "Failed to open file: " .. self.file)
+  local data = fd:read("*a")
+  fd:close()
+  data = Snacks.util.base64(data) -- encode the data
+  local offset = 1
+  while offset <= #data do
+    local chunk = data:sub(offset, offset + CHUNK_SIZE - 1)
+    local first = offset == 1
+    offset = offset + CHUNK_SIZE
+    local last = offset > #data
+    if first then
+      terminal.request({
+        t = "d",
+        i = self.id,
+        f = 100,
+        m = last and 0 or 1,
+        data = chunk,
+      })
+    else
+      terminal.request({
+        m = last and 0 or 1,
+        data = chunk,
+      })
     end
+    uv.sleep(1)
   end
   self:on_send()
 end

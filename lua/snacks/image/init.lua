@@ -36,7 +36,6 @@ M.meta = {
 ---@field setup? fun(): boolean?
 ---@field transform? fun(data: string): string
 ---@field detected? boolean
----@field remote? boolean this is a remote client, so full transfer of the image data is required
 
 ---@class snacks.image.Config
 ---@field enabled? boolean enable image viewer

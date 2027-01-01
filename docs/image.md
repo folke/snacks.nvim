@@ -24,8 +24,7 @@ Terminal support:
 - [zellij](https://github.com/zellij-org/zellij) is **not** supported,
   since they don't have any support for passthrough
 
-Image will be transferred to the terminal by filename or by sending the image
-date in case `ssh` is detected.
+Images are transferred directly to the terminal (`t=d`).
 
 In some cases you may need to force snacks to detect or not detect a certain
 environment. You can do this by setting `SNACKS_${ENV_NAME}` to `true` or `false`.
@@ -230,7 +229,6 @@ docs for more information on how to customize these styles
 ---@field setup? fun(): boolean?
 ---@field transform? fun(data: string): string
 ---@field detected? boolean
----@field remote? boolean this is a remote client, so full transfer of the image data is required
 ```
 
 ```lua
