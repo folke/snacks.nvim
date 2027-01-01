@@ -34,7 +34,6 @@ local environments = {
     end,
   },
   { name = "zellij", env = { TERM = "zellij", ZELLIJ = true }, supported = false, placeholders = false },
-  { name = "ssh", env = { SSH_CLIENT = true, SSH_CONNECTION = true }, remote = true },
 }
 
 M._env = nil ---@type snacks.image.Env?
@@ -145,7 +144,6 @@ function M.env()
         M._env.placeholders = e.placeholders
       end
       M._env.transform = e.transform or M._env.transform
-      M._env.remote = e.remote or M._env.remote
       if e.setup then
         e.setup()
       end
@@ -157,6 +155,8 @@ end
 
 ---@param opts table<string, string|number>|{data?: string}
 function M.request(opts)
+  -- enforce direct-only transmission (t=d) so file/tmp/shm media (t=f/t/s) cannot be sent.
+  assert(opts.t == nil or opts.t == "d", "only direct transmission (t=d) is supported")
   opts.q = opts.q ~= false and (opts.q or 2) or nil -- silence all
   local msg = {} ---@type string[]
   for k, v in pairs(opts) do
