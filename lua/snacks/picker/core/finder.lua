@@ -111,7 +111,8 @@ end
 function M:run(picker)
   local default_score = require("snacks.picker.core.matcher").DEFAULT_SCORE
   self.task:abort()
-  self.items = {}
+  local items = {}
+  self.items = items
   local yield ---@type fun()
   local ctx = self:ctx(picker)
   local finder = self._find(picker.opts, ctx)
@@ -119,8 +120,8 @@ function M:run(picker)
 
   ---@param item snacks.picker.finder.Item
   local function add(item)
-    item.idx, item.score = #self.items + 1, default_score
-    self.items[item.idx] = item
+    item.idx, item.score = #items + 1, default_score
+    items[item.idx] = item
   end
 
   if picker.opts.transform then
@@ -130,16 +131,16 @@ function M:run(picker)
       local t = transform(item, ctx)
       item = type(t) == "table" and t or item
       if t ~= false then
-        item.idx, item.score = #self.items + 1, default_score
-        self.items[item.idx] = item
+        item.idx, item.score = #items + 1, default_score
+        items[item.idx] = item
       end
     end
   end
 
   -- PERF: if finder is a table, we can skip the async part
   if type(finder) == "table" then
-    local items = finder --[[@as snacks.picker.finder.Item[] ]]
-    for _, item in ipairs(items) do
+    local found = finder --[[@as snacks.picker.finder.Item[] ]]
+    for _, item in ipairs(found) do
       add(item)
     end
     return
@@ -154,7 +155,7 @@ function M:run(picker)
     ctx.async = Async.running()
     ---@async
     finder(function(item)
-      if #self.items >= limit then
+      if #items >= limit then
         return self.task:abort()
       end
       if not running then
